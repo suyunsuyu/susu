@@ -372,7 +372,29 @@
 @media(max-width:600px){.cat-camera-controls{gap:9px}.post-mast h2{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.umi-rack-card:is(:focus-visible,:hover){transition:none}}
 </style>
-</head>
+<style id="umi-color-roll">
+#umi-post{width:100%;padding:0;text-align:center}
+#umi-roll,.cat-camera-stage{position:relative;display:grid;place-items:center;isolation:isolate}
+#umi-roll{min-height:170px;aspect-ratio:2.25;width:100%}
+.roll-title{font:italic 14px Georgia,serif;color:#393733;margin:0}
+#umi-roll .roll-finder,#cat-camera-viewer .cat-camera-screen{position:relative;box-sizing:border-box;z-index:2;display:grid;place-items:center;aspect-ratio:5/6;padding:7px 6px 18px;border-radius:6px;border:1px solid #343432;background:linear-gradient(#393938,#121213 6%,#202022 93%,#111);box-shadow:inset 0 1px 2px #737370,0 8px 16px #0002;color:white}
+#umi-roll .roll-finder{width:31%;cursor:zoom-in}
+#umi-roll .roll-finder::after,#cat-camera-viewer .cat-camera-screen::after{content:attr(data-frame);position:absolute;inset:auto 7px 3px auto;background:none;font:8px/1 monospace;color:#c5bdb0}
+#umi-roll .roll-finder img,#cat-camera-viewer #cat-camera-photo,#cat-camera-viewer #cat-camera-video{width:100%;height:100%;min-height:0;object-fit:contain;background:#111;filter:none;border-radius:2px}
+.roll-print{box-sizing:border-box;position:absolute;width:12%;aspect-ratio:1;padding:2px;border:0;background:#fff;color:#222;cursor:pointer;box-shadow:0 3px 8px #0002;transform:translate(-50%,-50%) rotate(var(--angle));transition:transform .25s}
+.roll-print img{display:block;width:100%;height:100%;object-fit:cover;filter:none}
+.roll-print:is(:hover,:focus-visible){z-index:3;transform:translate(-50%,-60%) rotate(0) scale(1.09)}
+#cat-camera-viewer{width:min(1100px,96vw);background:white;border:0;border-radius:0;padding:clamp(14px,3vw,42px)}
+#cat-camera-viewer::backdrop{background:#fffE}
+.post-view-head{border:0}.post-view-head>span{font:italic 16px Georgia,serif;letter-spacing:0}
+#cat-camera-viewer .cat-camera-stage{height:clamp(200px,52svh,460px)}
+#cat-camera-viewer .cat-camera-screen{width:min(32%,36svh);min-height:0;overflow:hidden}
+#cat-camera-viewer .cat-camera-screen.is-back{padding:0}
+#cat-camera-arc{display:block;position:absolute;inset:0;margin:0}
+#cat-camera-viewer .cat-camera-controls{color:#474747}
+@media(max-width:600px){#cat-camera-viewer .cat-camera-stage{height:clamp(170px,48vw,280px)}#cat-camera-viewer .cat-camera-screen{width:37%}.cat-camera-screen.is-back #umi-reverse{font-size:9px}.reverse-title{font-size:15px}.post-note span,.post-address span{font-size:8px}#umi-reverse .umi-seal{width:28px;height:28px}.post-note i,.post-address i{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.roll-print{transition:none}}
+</style></head>
 <body class="cat-photo-page">
 <a class="cat-home" href="index.html" aria-label="Back to home"><span>Home</span></a>
 <main class="cat-picture-show" aria-label="Umi's picture show">
@@ -391,11 +413,10 @@
 
 <div class="tv-admin-tools"><button id="tv-photos-open" type="button" hidden>Edit TV media</button><span hidden><button id="tv-layout-open" type="button" hidden>TV layout</button></span></div><div id="tv-photo-grid" hidden></div>
 <div class="cat-camera-entry" id="umi-post">
-<header class="post-mast"><div><h2>Umi <em>Post</em></h2><p>The postcard collection</p></div><span class="umi-seal" aria-hidden="true"><i>U</i><b>UMI POST</b></span></header>
-<div class="umi-card-rack" id="umi-card-rack" aria-label="Postcard rack"><p>Loading postcards…</p></div><footer class="post-foot"><span>Pick a postcard ↗</span><span id="umi-stock"></span></footer>
+<div id="umi-roll" aria-label="Umi photo roll"><p>Loading photos…</p></div><p class="roll-title">Umi on Film</p>
 </div>
 <dialog id="cat-camera-viewer" aria-label="UMI postcards">
-<div class="post-view-head"><span>Umi Post</span><button id="cat-camera-close" type="button" aria-label="Close photo album">×</button></div>
+<div class="post-view-head"><span>Umi on Film</span><button id="cat-camera-close" type="button" aria-label="Close photo album">×</button></div>
 <div class="cat-camera-stage">
 <div id="cat-camera-arc" aria-label="Choose a photo"></div>
 <figure class="cat-camera-screen"><img id="cat-camera-photo" alt="" hidden><video id="cat-camera-video" controls playsinline preload="metadata" hidden></video><p id="cat-camera-empty" role="status">Loading photos…</p><div id="umi-reverse" hidden><div class="reverse-title">Post Card</div><span class="umi-seal" aria-hidden="true"><i>U</i><b>UMI POST</b></span><div class="post-note"><i>From Umi,</i><span>Ragdoll<br>Born 5 May 2026</span></div><div class="post-address"><small>TO</small><i>The collector</i><span id="umi-serial"></span></div></div></figure>
@@ -430,7 +451,7 @@
 <script src="cat-picture-show.js?v=6-cabinet-controls"></script>
 <script>
 (() => {
-  const rack = document.querySelector('#umi-card-rack');
+  const rack = document.querySelector('#umi-roll');
   const viewer = document.querySelector('#cat-camera-viewer');
   const photo = document.querySelector('#cat-camera-photo');
   const video = document.querySelector('#cat-camera-video');
@@ -480,29 +501,40 @@
       photo.src = item.src;
       photo.alt = item.alt || 'UMI photo ' + (index + 1);
     }
-    const distances = [-3, -2, -1, 1, 2, 3];
-    const slots = distances.slice(3 - Math.floor((Math.min(items.length, 7) - 1) / 2), 3 + Math.ceil((Math.min(items.length, 7) - 1) / 2));
-    for (const distance of slots) {
+    for (const distance of sideSlots()) {
       const target = (index + distance + items.length) % items.length;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'cat-camera-card';
-      card.style.setProperty('--arc-x', Math.sign(distance) * (18 + Math.abs(distance) * 8) + '%');
-      card.style.setProperty('--arc-y', (15 + Math.abs(distance) ** 2 * 4) + '%');
-      card.style.setProperty('--arc-angle', distance * 6 + 'deg');
-      card.setAttribute('aria-label', 'Show photo ' + (target + 1));
-      if (items[target].type === 'video') {
-        card.textContent = '▶';
-        card.setAttribute('aria-label', 'Show video ' + (target + 1));
-      } else {
-        const thumbnail = document.createElement('img');
-        thumbnail.src = items[target].src;
-        thumbnail.alt = '';
-        card.append(thumbnail);
-      }
+      const card = rollCard(target, distance, false);
       card.onclick = () => { step(distance); next.focus(); };
       arc.append(card);
     }
+    screen.dataset.frame = String(index + 1).padStart(2, '0');
+  }
+  function sideSlots() {
+    const count = Math.min(6, Math.max(0, items.length - 1));
+    return [-3,-2,-1,1,2,3].slice(3 - Math.floor(count / 2), 3 + Math.ceil(count / 2));
+  }
+  function rollCard(target, distance, opensViewer) {
+    const item = items[target];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = distance ? 'roll-print' : 'roll-finder';
+    card.setAttribute('aria-label', (opensViewer ? 'Open frame ' : 'Show frame ') + (target + 1));
+    if (opensViewer) card.setAttribute('aria-haspopup','dialog');
+    if (distance) {
+      const n = Math.abs(distance);
+      card.style.left = (50 + Math.sign(distance) * (13 + n * 10)) + '%';
+      card.style.top = (49 + n * n * 2.7) + '%';
+      card.style.setProperty('--angle', (distance * 7) + 'deg');
+    }
+    if (item.type === 'video') card.textContent = '▶';
+    else {
+      const image = document.createElement('img');
+      image.src = item.src;
+      image.alt = '';
+      card.append(image);
+    }
+    card.dataset.frame = String(target + 1).padStart(2, '0');
+    return card;
   }
   function step(amount) {
     if (items.length < 2) return;
@@ -559,41 +591,16 @@
   }
   function renderRack() {
     rack.replaceChildren();
-    document.querySelector('.post-foot').hidden = !items.length;
-    document.querySelector('#umi-stock').textContent = items.length + (items.length === 1 ? ' card' : ' cards');
-    const columns = Math.min(items.length, 3);
-    rack.style.setProperty('--slots', Math.max(1, columns));
-    if (!items.length) { rack.textContent = 'No postcards yet.'; return; }
-    for (let start = 0; start < items.length; start += columns) {
-      const row = document.createElement('div');
-      row.className = 'umi-rack-row';
-      items.slice(start, start + columns).forEach((item, i) => {
-        const target = start + i;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'umi-rack-card';
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-label', item.alt || 'Open postcard ' + (target + 1));
-        if (item.type === 'video') button.textContent = '▶';
-        else {
-          const thumbnail = document.createElement('img');
-          thumbnail.src = item.src;
-          thumbnail.alt = '';
-          thumbnail.loading = 'lazy';
-          button.append(thumbnail);
-        }
-        const imprint = document.createElement('span');
-        imprint.className = 'post-imprint';
-        imprint.textContent = 'UMI  /  ' + String(target + 1).padStart(3, '0');
-        button.append(imprint);
-        button.onclick = () => openFromCard(target, button);
-        row.append(button);
-      });
-      rack.append(row);
+    if (!items.length) { rack.textContent = 'No photos yet.'; return; }
+    for (const distance of [0, ...sideSlots()]) {
+      const target = (index + distance + items.length) % items.length;
+      const button = rollCard(target, distance, true);
+      button.onclick = () => openFromCard(target, button);
+      rack.append(button);
     }
   }
   document.querySelector('#cat-camera-close').onclick = () => viewer.close();
-  viewer.addEventListener('close', () => { video.pause(); flight?.cancel(); });
+  viewer.addEventListener('close', () => { video.pause(); flight?.cancel(); renderRack(); rack.querySelector(".roll-finder")?.focus({preventScroll:true}); });
   previous.onclick = () => step(-1);
   next.onclick = () => step(1);
   viewer.addEventListener('keydown', event => {
@@ -604,8 +611,8 @@
   });
   document.addEventListener('umi-tv-photos-updated', event => {
     items = event.detail.items || [];
-    renderRack();
     index = 0;
+    renderRack();
     loaded = true;
     if (viewer.open) show();
   });
