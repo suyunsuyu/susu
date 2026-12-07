@@ -436,17 +436,6 @@
 .wall-open .wall-tile :is(img,video){opacity:1;transition-delay:calc(.24s + var(--delay))}
 .wall-open .wall-tile.video::after{content:"▶";position:absolute;right:6px;bottom:6px;border-radius:50%;padding:4px 6px;background:#0009;color:white;font:12px sans-serif}
 @media(prefers-reduced-motion:reduce){#umi-capsules *,#umi-capsules *::before{transition:none!important}}
-</style><style>
-#machine-print{position:absolute;left:20%;top:73%;width:60%;height:18.4%;aspect-ratio:auto;padding:0;border:1px solid #acaeb1;border-radius:2px;background-size:100% 100%;box-shadow:0 1px 3px #69697133;cursor:zoom-in}
-#machine-print::before,#machine-print>:is(img,video){position:absolute;inset:4.5% 3.7% 8%;width:92.6%;height:87.5%;background:#17171a;object-fit:contain}
-#machine-print::before{content:"";background:linear-gradient(145deg,#26262a,#46454b 48%,#27272a)}
-#machine-print:disabled{cursor:default}
-#capsule-ball{bottom:1.9%;background:none;border:0;box-shadow:none;pointer-events:none}
-#capsule-ball::before,#capsule-ball::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--machine-art) var(--ball-patch)/777.52% 1215.5%;transition:transform .48s ease,opacity .5s}
-#capsule-ball::before{clip-path:polygon(0 0,100% 0,100% 45%,77% 49%,58% 45%,39% 56%,18% 51%,0 56%)}
-#capsule-ball::after{clip-path:polygon(0 56%,18% 51%,39% 56%,58% 45%,77% 49%,100% 45%,100% 100%,0 100%)}
-#capsule-ball.cracked::before{transform:translate(-75%,-48%) rotate(-33deg);opacity:.12}
-#capsule-ball.cracked::after{transform:translate(62%,5%) rotate(27deg);opacity:.2}
 </style></head>
 <body class="cat-photo-page">
 <a class="cat-home" href="index.html" aria-label="Back to home"><span>Home</span></a>
@@ -470,8 +459,7 @@
 <div class="capsule-machine">
 <div class="capsule-shell" aria-hidden="true"></div>
 <button type="button" id="capsule-dial" aria-label="Turn the dial" disabled></button>
-<button type="button" id="machine-print" class="memory-film" aria-label="Enlarge memory" disabled></button>
-<span id="capsule-ball" aria-hidden="true" hidden></span>
+<button type="button" id="capsule-ball" aria-label="Open capsule" aria-haspopup="dialog" hidden></button>
 </div>
 <div id="capsule-wall" role="region" aria-label="Photo wall" inert hidden></div>
 <p id="capsule-hint" role="status">Loading memories…</p>
@@ -557,7 +545,6 @@
   function switchWall(open) {
     clearTimeout(hideTimer);
     wallOpen = open;
-    if (open) machine.querySelector('video')?.pause();
     if (open && wall.hidden) {
       wall.hidden = false;
       buildWall();
@@ -572,56 +559,38 @@
     if (!open) hideTimer = setTimeout(() => {wall.hidden = true;},reducedMotion.matches ? 0 : 880);
   }
   toggle.onclick = () => switchWall(!wallOpen);
-  const print = document.querySelector('#machine-print');
-  let displayed;
-  print.onclick = () => {
-    if (!displayed) return;
-    print.querySelector('video')?.pause();
-    openMemory(displayed);
-  };
   function ready() {
     phase = 'idle';
     ball.hidden = true;
     dial.disabled = !items.length;
     hint.textContent = items.length ? 'Turn the dial ↻' : 'No memories yet.';
   }
-  const delay = ms => new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
-  async function draw() {
-    if (phase !== 'idle' || !items.length || wallOpen) return;
+  function draw() {
+    if (phase !== 'idle' || !items.length) return;
     phase = 'turning';
-    dial.disabled = print.disabled = true;
-    print.querySelector('video')?.pause();
-    ball.classList.remove('cracked');
+    dial.disabled = true;
     machine.classList.add('is-turning');
     hint.textContent = 'Rolling…';
-    await delay(530);
-    machine.classList.remove('is-turning');
-    ball.style.setProperty('--ball-patch',ballPatches[Math.floor(Math.random()*ballPatches.length)]);
-    ball.hidden = false;
-    await delay(560);
-    ball.classList.add('cracked');
-    await delay(380);
-    if (items.length) {
-      const others = items.filter(item => item.src !== lastSrc);
-      const pool = others.length ? others : items;
-      displayed = pool[Math.floor(Math.random()*pool.length)];
-      lastSrc = displayed.src;
-      const clip = displayed.type === 'video';
-      const picture = document.createElement(clip ? 'video' : 'img');
-      if (clip) {
-        picture.muted = true;
-        picture.playsInline = true;
-        picture.loop = true;
-      } else picture.alt = displayed.alt || 'Umi photo';
-      picture.src = displayed.src;
-      print.replaceChildren(picture);
-      if (clip && !wallOpen) picture.play().catch(() => {});
-      if (!reducedMotion.matches) picture.animate([{opacity:0},{opacity:1}],{duration:320});
-      print.disabled = false;
-    }
-    ready();
+    setTimeout(() => {
+      machine.classList.remove('is-turning');
+      if (!items.length) return ready();
+      phase = 'waiting';
+      ball.style.setProperty('--ball-patch', ballPatches[Math.floor(Math.random() * ballPatches.length)]);
+      ball.hidden = false;
+      hint.textContent = 'Tap the capsule to open';
+      if (!wallOpen) ball.focus({preventScroll:true});
+    }, reducedMotion.matches ? 0 : 610);
   }
   dial.onclick = draw;
+  ball.onclick = () => {
+    if (phase !== 'waiting' || !items.length) return;
+    const others = items.filter(item => item.src !== lastSrc);
+    const pool = others.length ? others : items;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    lastSrc = item.src;
+    phase = 'viewing';
+    openMemory(item);
+  };
   function openMemory(item) {
     document.querySelector('#memory-again').hidden = wallOpen;
     const isVideo = item.type === 'video';
@@ -651,7 +620,7 @@
     viewer.returnValue = '';
     ready();
     if (again) draw();
-    else print.focus({preventScroll:true});
+    else dial.focus({preventScroll:true});
   };
   document.addEventListener('umi-tv-photos-updated', event => {
     items = (event.detail.items || []).filter(item => item.src);
