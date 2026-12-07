@@ -290,16 +290,23 @@
       $('#message-draw-clear').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'};
       $('#toggle-message-drawing').onclick=()=>{const panel=$('#message-drawing-panel');panel.hidden=!panel.hidden;$('#toggle-message-drawing').textContent=panel.hidden?'DRAW SOMETHING ↘':'HIDE DRAWING ↗'};
     }
-    $('#message-form').onsubmit=async e=>{
-      e.preventDefault();const message=$('#message-body').value.trim();if(!message)return;
+    const form = $('#message-form');
+    const feed = form.querySelector('button[type="submit"]');
+    if (feed) feed.disabled = false;
+    let saving = false;
+    form.onsubmit=async e=>{
+      e.preventDefault();const message=$('#message-body').value.trim();if(!message || saving)return;
+      saving=true;
+      if(feed) feed.disabled=true;
       $('#form-status').textContent='SAVING...';
       try{
-        const file=$('#message-image').files?.[0];const media_url=file?await uploadGuestFile(file,'images'):'';const drawing_url=await uploadCanvas(canvas);
-        const payload={name:$('#message-name').value.trim(),message,is_private:$('#message-private').checked,media_url,drawing_url,text_style:cleanStyle({font:$('#message-font').value,size:$('#message-size').value,color:$('#message-color').value})};
+        const file=$('#message-image')?.files?.[0];const media_url=file?await uploadGuestFile(file,'images'):'';const drawing_url=await uploadCanvas(canvas);
+        const payload={name:$('#message-name')?.value.trim() || '',message,is_private:$('#message-private')?.checked || false,media_url,drawing_url,text_style:cleanStyle({font:$('#message-font')?.value,size:$('#message-size')?.value,color:$('#message-color')?.value})};
         const{error}=await sb.from('guestbook_messages').insert(payload);if(error)throw error;
-        e.target.reset();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}$('#message-color').value='#111111';$('#message-font').value='sans';$('#message-size').value='16';
+        e.target.reset();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}
+        if(!payload.is_private) form.dispatchEvent(new Event('guestbook-saved'));
         $('#form-status').textContent=payload.is_private?'PRIVATE NOTE SAVED.':'A NEW CAT FOOD DROPPED.';await render();setTimeout(()=>$('#form-status').textContent='',2200);
-      }catch(err){$('#form-status').textContent='SAVE FAILED: '+err.message}
+      }catch(err){$('#form-status').textContent='SAVE FAILED: '+err.message}finally{saving=false;if(feed)feed.disabled=false}
     };
     $('#message-dialog-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
     $('#message-delete').onclick=async()=>{if(!await isAdmin())return;const id=$('#message-delete').dataset.id;if(!id||!confirm('Delete this message?'))return;const{error}=await sb.from('guestbook_messages').delete().eq('id',id);if(error){alert(error.message);return}dialog.close();await render()};
