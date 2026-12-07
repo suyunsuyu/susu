@@ -445,7 +445,7 @@
 .wall-open #basket-stock i{opacity:0}
 #capsule-ball{border:0;opacity:.92;box-shadow:0 2px 3px #4e485b20;pointer-events:none}
 #capsule-wall{inset:0 0 8px;padding-top:clamp(78px,8vw,98px)}
-.wall-open .wall-tile{padding:4% 4% 9%;box-sizing:border-box;background:#fffefb;box-shadow:0 2px 4px #38323825,0 6px 13px #38323812;transform:rotate(var(--tilt))}
+.wall-open .wall-tile{padding:4% 4% 9%;box-sizing:border-box;background:#fffefb;box-shadow:0 2px 4px #38323825,0 6px 13px #38323812;transform:none}
 .wall-open .wall-tile:focus-visible{outline:2px solid #82798f}
 </style></head>
 <body class="cat-photo-page">
@@ -549,7 +549,6 @@
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'wall-tile';
-      tile.style.setProperty('--tilt', (i % 2 ? 2 : -2) + 'deg');
       tile.setAttribute('aria-label', 'Open ' + (item.type === 'video' ? 'video ' : 'photo ') + (i+1));
       tile.setAttribute('aria-haspopup','dialog');
       tile.style.setProperty('--patch',ballPatches[i % ballPatches.length]);
