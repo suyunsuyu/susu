@@ -47,6 +47,8 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 #photo-viewer .photo-note:empty{display:none}
 #photo-viewer button{position:absolute;right:2px;top:0;font-size:22px}
 [hidden]{display:none!important}
+#tv-photos-open{padding:0 13px;border:1px solid #d8d8d8;background:white;color:#353535;font:13px/1.4 Arial,sans-serif}
+#gallery-upload{scroll-margin-top:24px}
 </style></head>
 <body class="cat-photo-page">
 
@@ -64,7 +66,7 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 <p id="cat-photo-load-status" role="status"></p>
 </section>
 <section class="photo-album tv-photo-area" aria-label="Photo gallery">
-<header class="photo-heading"><button id="tv-photos-open" type="button" aria-label="Manage gallery photos and videos" hidden>＋</button></header>
+<header class="photo-heading" id="gallery-upload"><button id="tv-photos-open" type="button" aria-haspopup="dialog" hidden>＋ Upload photos / videos</button></header>
 <div class="photo-dispenser" hidden><div class="photo-window"><div class="photo-strip"></div></div></div>
 <div class="photo-nav" hidden><button type="button" data-step="-1" aria-label="Previous photo">←</button><button id="photo-play" type="button" aria-label="Pause slideshow">Ⅱ</button><button type="button" data-step="1" aria-label="Next photo">→</button></div>
 <p id="tv-photo-load-status" role="status"></p></section></main><dialog id="photo-viewer" aria-label="Photo viewer"><button type="button" aria-label="Close">×</button><div class="photo-face"></div><p class="photo-note"></p></dialog>
