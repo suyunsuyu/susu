@@ -29,38 +29,17 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 #corridor-thumbnails{grid-column:1;grid-row:2;flex-direction:column;align-self:stretch;min-height:0;height:0;min-height:100%;margin:0;box-sizing:border-box;overflow:auto}
 #corridor-thumbnails button{width:100%;height:auto;aspect-ratio:4/3}
 .corridor-controls{justify-content:center}
-.photo-album{max-width:900px;margin:clamp(46px,8vw,96px) auto 0;background:#fff}
-.photo-heading{display:flex;justify-content:flex-end}
-.photo-wall{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(25px,5vw,60px);padding:24px 0}
-.photo-wall .taped-print{position:relative;border:0;background:none;padding:0;cursor:zoom-in;max-width:100%;line-height:0}
-.taped-print img,.taped-print video{display:block;width:auto;height:auto;max-width:min(66vw,280px);max-height:clamp(130px,18vw,210px);--pitch:6px;--cut:2px;mask:linear-gradient(#000 0 0) center / calc(100% - 2 * var(--cut)) calc(100% - 2 * var(--cut)) no-repeat,
-radial-gradient(circle at 50% 0,transparent 0 calc(var(--cut) - .35px),#000 var(--cut)) top / var(--pitch) var(--cut) repeat-x,
-radial-gradient(circle at 50% 100%,transparent 0 calc(var(--cut) - .35px),#000 var(--cut)) bottom / var(--pitch) var(--cut) repeat-x,
-radial-gradient(circle at 0 50%,transparent 0 calc(var(--cut) - .35px),#000 var(--cut)) left / var(--cut) var(--pitch) repeat-y,
-radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 var(--cut)) right / var(--cut) var(--pitch) repeat-y}
-.taped-print::after{content:'';position:absolute;top:0;left:50%;width:clamp(32px,29%,68px);height:clamp(10px,1vw,14px);background:#222;opacity:.95;transform:translate(-50%,-48%) rotate(-5deg);clip-path:polygon(0 1%,100% 0,98% 32%,100% 68%,98% 100%,0 98%,2% 66%,0 43%);pointer-events:none}
-.taped-print:nth-child(even)::after{transform:translate(-50%,-48%) rotate(4deg)}
-#photo-viewer button,#tv-photos-open{min-width:40px;min-height:40px;border:0;background:white;cursor:pointer}
-#photo-viewer .photo-face>*{display:block}
-#photo-viewer{background:white;color:#333;border:0;padding:42px 12px 12px;width:fit-content;max-width:95vw;box-sizing:border-box}
-#photo-viewer::backdrop{background:#fffE}
-#photo-viewer .photo-face{width:auto;height:auto}
-#photo-viewer .photo-face>*{width:auto;height:auto;max-width:min(88vw,1024px);max-height:72vh;object-fit:contain;margin:auto}
-#photo-viewer .photo-note{margin:10px 0 0;font:14px/1.5 Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
-#photo-viewer .photo-note:empty{display:none}
-#photo-viewer button{position:absolute;right:2px;top:0;font-size:22px}
 [hidden]{display:none!important}
-#tv-photos-open{padding:0 13px;border:1px solid #d8d8d8;background:white;color:#353535;font:13px/1.4 Arial,sans-serif}
 @media(min-width:800px){main.cat-picture-show{max-width:1500px}.cat-picture-show .cat-photo-area{grid-template-columns:var(--rail) minmax(0,860px) minmax(135px,220px)}}
-#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;width:clamp(135px,15vw,212px);max-width:100%;box-sizing:border-box;padding:clamp(17px,2vw,28px) 7% 16px;color:#39352e;text-align:center;border:0;border-radius:1% 2% 1.5% .7%;transform:rotate(.7deg);background-color:#d8d0be;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23706351' opacity='.19' filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E"),linear-gradient(103deg,#cdc4b0,#e4ddcf 32%,#d9d0be 80%,#cabfa9);box-shadow:1px 2px 2px #39322422,4px 8px 12px -6px #39322455;cursor:pointer}
-#day-calendar::before,#day-calendar::after{content:'';position:absolute;top:11%;width:4px;height:4px;border-radius:50%;background:#eeeae1;box-shadow:inset .5px 1px 1.4px #494133,0 1px #f4eee3}
-#day-calendar::before{left:10%}#day-calendar::after{right:10%}
-.cal-year{display:inline-block;border:1px solid #736959;border-radius:52% 46% 49% 41%;padding:0 12px;transform:rotate(-4deg);font:italic 16px/1.15 Georgia,serif}
-.cal-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 5px;margin-top:10px}
-.cal-block{display:block}.cal-block em{display:block;font:italic clamp(12px,1.15vw,18px)/1.2 Georgia,serif;text-align:left}
-.cal-dates{display:grid;grid-template-columns:repeat(7,1fr);font:clamp(4px,.4vw,6px)/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
-.cal-dates [aria-current=date]{color:white;background:#514a3f;border-radius:50%}
-@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;width:180px;margin:28px auto 0;padding:22px 12px 16px}}
+#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;box-sizing:border-box;width:min(100%,208px);padding:21px 9px 14px;background:white;color:#282828;border:1.4px solid currentColor;border-radius:3% 1% 2% 1%;cursor:pointer;text-align:center}
+#day-calendar::before,#day-calendar::after{content:'';position:absolute;top:-9px;width:7px;height:15px;border:1.4px solid currentColor;border-radius:48%;background:white;transform:rotate(-5deg)}
+#day-calendar::before{left:18%}#day-calendar::after{right:18%;transform:rotate(5deg)}
+.sketch-month{display:block;padding-bottom:9px;border-bottom:1px solid #444;font:italic clamp(17px,1.65vw,24px)/1.2 Georgia,serif}
+.sketch-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;padding-top:8px;font:clamp(9px,.9vw,13px)/1.65 Arial,sans-serif}
+.sketch-days small{font:9px/1.7 Arial,sans-serif;color:#666}
+.sketch-days [aria-current=date],.cal-day [aria-current=date]{position:relative;display:inline-grid;place-items:center;justify-self:center;min-width:1.4em}
+.sketch-days [aria-current=date]::after,.cal-day [aria-current=date]::after{content:'';position:absolute;inset:-1px -2px;border:1.6px solid #bb342f;border-radius:48% 53% 44% 55%;transform:rotate(-12deg);pointer-events:none}
+@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;width:min(100%,200px);margin:35px auto 0}}
 #month-calendar{width:min(880px,95vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:1px solid #d8d4ca;background:#fff;color:#3c3934;padding:clamp(10px,2.8vw,32px)}
 #month-calendar::backdrop{background:#fff}
 #month-calendar header{display:flex;gap:8px;align-items:center;margin-bottom:18px}
@@ -69,7 +48,7 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-grid>small{text-align:center;padding-bottom:8px;font:11px Arial,sans-serif}
 .cal-day{position:relative;min-height:clamp(64px,9vw,108px);border-top:1px solid #d6d1c8;padding:5px 3px;box-sizing:border-box}
-.cal-day time{font:14px Georgia,serif}.cal-day [aria-current=date]{background:#3c3934;color:white;border-radius:50%;display:inline-grid;place-items:center;width:21px;height:21px}
+.cal-day time{font:14px Georgia,serif}
 .cal-day button{position:absolute;right:0;top:0;font-size:17px}
 .cal-day img{display:block;width:auto;height:auto;max-width:94%;max-height:clamp(34px,5vw,68px);object-fit:contain;margin:6px auto 0;--tooth:4px;--cut:1px;mask:linear-gradient(#000 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,radial-gradient(circle at 50% 0,transparent .85px,#000 1.2px) top / var(--tooth) var(--cut) repeat-x,radial-gradient(circle at 50% 100%,transparent .85px,#000 1.2px) bottom / var(--tooth) var(--cut) repeat-x,radial-gradient(circle at 0 50%,transparent .85px,#000 1.2px) left / var(--cut) var(--tooth) repeat-y,radial-gradient(circle at 100% 50%,transparent .85px,#000 1.2px) right / var(--cut) var(--tooth) repeat-y}
 #cal-status:empty{display:none}
@@ -87,12 +66,9 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 </div>
 <div class="corridor-controls"><button id="corridor-play" type="button" aria-label="Pause slideshow" aria-pressed="true" data-playing="true"><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button></div>
 <div id="corridor-thumbnails" class="corridor-thumbnails" aria-label="Choose a photo"></div>
-<p id="cat-photo-load-status" role="status"></p><button type="button" id="day-calendar" aria-haspopup="dialog" aria-label="Open photo calendar"><span class="cal-year"></span><span class="cal-year-grid" aria-hidden="true"></span></button>
+<p id="cat-photo-load-status" role="status"></p><button type="button" id="day-calendar" aria-haspopup="dialog" aria-label="Open photo calendar"><span class="sketch-month"></span><span class="sketch-days" aria-hidden="true"></span></button>
 </section>
-<section class="photo-album tv-photo-area" aria-label="Umi’s photo wall">
-<header class="photo-heading" id="gallery-upload"><button id="tv-photos-open" type="button" aria-haspopup="dialog" hidden>＋ Upload photos / videos</button></header>
-<div class="photo-wall"></div>
-<p id="tv-photo-load-status" role="status"></p></section></main><dialog id="month-calendar" aria-labelledby="cal-month"><header><h2 id="cal-month"></h2><button data-move="-1" aria-label="Previous month">←</button><button data-move="1" aria-label="Next month">→</button><button id="cal-close" aria-label="Close calendar">×</button></header><div class="cal-grid"></div><input id="cal-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><p id="cal-status" role="status"></p></dialog><dialog id="photo-viewer" aria-label="Photo viewer"><button type="button" aria-label="Close">×</button><div class="photo-face"></div><p class="photo-note"></p></dialog>
+</main><dialog id="month-calendar" aria-labelledby="cal-month"><header><h2 id="cal-month"></h2><button data-move="-1" aria-label="Previous month">←</button><button data-move="1" aria-label="Next month">→</button><button id="cal-close" aria-label="Close calendar">×</button></header><div class="cal-grid"></div><input id="cal-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><p id="cal-status" role="status"></p></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20260818-imgfix2"></script>
 <script src="supabase-site.js?v=20261002-font3"></script>
@@ -123,90 +99,9 @@ document.addEventListener('umi-photos-updated',e=>{
  updatePlay();resume();
 });
 updatePlay();})();</script>
-<script>(()=>{
-const wall=document.querySelector('.photo-wall'),viewer=document.querySelector('#photo-viewer');
-function mediaFor(item,full){
- const video=item.type==='video',media=document.createElement(video?'video':'img');
- if(video){media.controls=full;media.muted=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label',item.alt||'Umi video')}
- else{media.alt=item.alt||'Umi photo';media.decoding='async'}
- media.src=item.src;return media
-}
 
-function makePrint(item){
- const shot=document.createElement('button');shot.className='taped-print';shot.type='button';shot.setAttribute('aria-haspopup','dialog');
- shot.append(mediaFor(item,false));
- shot.onclick=()=>{
- const media=mediaFor(item,true);viewer.querySelector('.photo-face').replaceChildren(media);
- viewer.querySelector('.photo-note').textContent=item.note||'';viewer.showModal();
- if(item.type==='video')media.play().catch(()=>{})
- };
- return shot
-}
-viewer.querySelector('button').onclick=()=>viewer.close();
-viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
-viewer.onclose=()=>viewer.querySelector('.photo-face').replaceChildren();
-document.addEventListener('umi-tv-photos-updated',e=>wall.replaceChildren(...e.detail.items.map(makePrint)));
-})();</script>
 <script src="cat-photo-gallery.js?v=6-no-frame"></script>
-<script>(async()=>{
-'use strict';
-const api=window.SUY_ADMIN,area=document.querySelector('.tv-photo-area'),grid=document.querySelector('#tv-photo-grid'),open=document.querySelector('#tv-photos-open'),key='umi-tv-gallery';
-const safe=src=>typeof src==='string'&&(/^https:\/\//i.test(src)||/^assets\/cargo-cat-[1-4]\.(png|jpg)$/.test(src));
-const layouts=['grid3','grid2','grid4','single','featured'];
-const clamp=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Number(value))):fallback;
-const settings=value=>({layout:layouts.includes(value?.layout)?value.layout:'grid3',width:clamp(value?.width,480,1040,780),gap:clamp(value?.gap,4,32,12)});
-const normalize=value=>({...settings(value),revision:value?.revision||'',cover:safe(value?.cover)?value.cover:'',items:(Array.isArray(value?.items)?value.items:[]).filter(i=>i&&safe(i.src)).slice(0,40).map(i=>({id:String(i.id||crypto.randomUUID()),src:i.src,type:i.type==='video'||/\.(mp4|webm|mov)(?:[?#]|$)/i.test(i.src)?'video':'photo',alt:String(i.alt||'').slice(0,160),note:String(i.note||'').slice(0,24)}))});
-const copy=v=>JSON.parse(JSON.stringify(v));
-let live={items:[],revision:''},draft,dirty=false,busy=false,target=null,loaded=false,mediaFilter='photo';
-const pending=new Map();
-let pendingCover=null;
-const screenCover=document.querySelector('#tv-cover');
-const defaultCover=screenCover?.getAttribute('src')||'';
-function clearPendingCover(){if(pendingCover)URL.revokeObjectURL(pendingCover.url);pendingCover=null;}
-function renderPhotos(container,value,preview=false){container.dataset.layout=value.layout;container.style.setProperty('--photo-gap',value.gap+'px');container.classList.add('photo-layout');container.replaceChildren(...value.items.map((item,i)=>{const img=document.createElement(item.type==='video'?'video':'img');img.src=item.src;if(item.type==='video'){img.muted=true;img.preload='metadata';}else{img.alt=item.alt;img.decoding='async';img.loading=preview||i<9?'eager':'lazy';}return img;}));}
-function paint(){if(screenCover)screenCover.src=live.cover||defaultCover;area.classList.toggle('is-empty',!live.items.length);area.style.setProperty('--gallery-width',live.width+'px');document.dispatchEvent(new CustomEvent('umi-tv-photos-updated',{detail:{items:live.items}}));}
-const dialog=document.createElement('dialog');dialog.id='tv-photo-editor';dialog.setAttribute('aria-labelledby','tv-photo-title');
-dialog.innerHTML='<header><h2 id="tv-photo-title">Edit gallery</h2><button type="button" data-action="close" aria-label="Close photo editor">×</button></header><fieldset class="tv-cover-editor" hidden><legend>Standby cover</legend><img id="tv-cover-preview" alt="Standby cover preview"><label>Replace cover <input id="tv-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><button type="button" data-action="reset-cover">Restore default cover</button></fieldset><button type="button" data-action="add">＋ Upload photos / videos</button><div class="tv-editor-filters"><button type="button" data-action="photos" aria-pressed="true">Photos</button><button type="button" data-action="videos" aria-pressed="false">Videos</button></div><div class="gallery-settings" hidden><label>Layout<select id="tv-layout"><option value="grid3">3 columns</option><option value="grid2">2 columns</option><option value="grid4">4 columns</option><option value="single">Single column</option><option value="featured">Featured collage</option></select></label><label>Size <output id="tv-width-value"></output><input id="tv-width" type="range" min="480" max="1040" step="20"></label><label>Gap <output id="tv-gap-value"></output><input id="tv-gap" type="range" min="4" max="32" step="2"></label></div><p class="preview-label" hidden>Preview</p><div id="tv-layout-preview" hidden aria-label="Layout preview"></div><p>Photos: up to 10 MB. Videos: up to 50 MB. MP4, WebM and MOV require a browser-supported codec.</p><ul id="tv-photo-list"></ul><footer><span id="tv-photo-save-status" role="status"></span><button type="button" data-action="close">Cancel</button><button type="button" data-action="save">Save media</button></footer><input id="tv-photo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple hidden>';
-document.body.append(dialog);
-const list=dialog.querySelector('ul'),status=dialog.querySelector('[role=status]'),file=dialog.querySelector('#tv-photo-file');
-const layoutInput=dialog.querySelector('#tv-layout'),widthInput=dialog.querySelector('#tv-width'),gapInput=dialog.querySelector('#tv-gap'),preview=dialog.querySelector('#tv-layout-preview');
-function previewLayout(){dialog.querySelector('#tv-width-value').textContent=draft.width+'px';dialog.querySelector('#tv-gap-value').textContent=draft.gap+'px';preview.style.width=(draft.width/1040*100)+'%';const value=draft.items.length?draft:{...draft,items:Array.from({length:9},(_,i)=>({src:'',alt:'Photo '+(i+1)}))};if(draft.items.length)renderPhotos(preview,value,true);else{preview.classList.add('photo-layout');preview.dataset.layout=draft.layout;preview.style.setProperty('--photo-gap',draft.gap+'px');preview.replaceChildren(...value.items.map(item=>{const tile=document.createElement('span');tile.className='preview-placeholder';tile.textContent=item.alt;return tile;}));}}
-layoutInput.onchange=()=>{if(busy)return;draft.layout=layoutInput.value;dirty=true;previewLayout();};
-for(const [input,prop] of [[widthInput,'width'],[gapInput,'gap']])input.oninput=()=>{if(busy)return;draft[prop]=Number(input.value);dirty=true;previewLayout();};
-const coverFile=dialog.querySelector('#tv-cover-file'),coverPreview=dialog.querySelector('#tv-cover-preview');
-coverFile.onchange=()=>{
- const selected=coverFile.files[0];coverFile.value='';if(!selected||busy)return;
- if(!['image/png','image/jpeg','image/webp','image/gif'].includes(selected.type)||selected.size>10*1024*1024){status.textContent='Choose a PNG, JPEG, WebP or GIF up to 10 MB.';return;}
- clearPendingCover();pendingCover={file:selected,url:URL.createObjectURL(selected)};coverPreview.src=pendingCover.url;dirty=true;status.textContent='';
-};
-function draw(){const cover=pendingCover?.url||draft.cover||defaultCover;if(cover)coverPreview.src=cover;else coverPreview.removeAttribute('src');for(const [action,type] of [['photos','photo'],['videos','video']])dialog.querySelector('[data-action='+action+']').setAttribute('aria-pressed',String(mediaFilter===type));list.replaceChildren(...draft.items.filter(item=>item.type===mediaFilter).map((item,i)=>{const row=document.createElement('li');row.dataset.id=item.id;const img=document.createElement(item.type==='video'?'video':'img');img.src=item.src;if(item.type==='video'){img.controls=true;img.muted=true;img.preload='metadata';}else img.alt=item.alt;const body=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input');label.textContent=(item.type==='video'?'Videos':'Photos')+' description';input.value=item.alt;input.maxLength=160;input.oninput=()=>{item.alt=input.value;dirty=true;};label.append(input);body.append(label);const noteLabel=document.createElement('label'),note=document.createElement('input');noteLabel.textContent='Caption';note.value=item.note||'';note.maxLength=24;note.oninput=()=>{item.note=note.value;dirty=true};noteLabel.append(note);body.append(noteLabel);const actions=document.createElement('div');actions.className='photo-actions';for(const [action,text] of [['up','Earlier'],['down','Later'],['replace','Replace'],['remove','Remove']]){const b=document.createElement('button');b.type='button';b.dataset.action=action;b.textContent=text;if(action==='up'||action==='down'){b.setAttribute('aria-label',action==='up'?'Move earlier':'Move later');b.disabled=action==='up'?i===0:i===draft.items.filter(v=>v.type===mediaFilter).length-1;}actions.append(b);}body.append(actions);row.append(img,body);return row;}));}
-function cleanup(id){const v=pending.get(id);if(v){URL.revokeObjectURL(v.url);pending.delete(id);}}
-function close(){if(!busy&&(!dirty||confirm('Discard unsaved photo changes?')))dialog.close();}
-dialog.oncancel=e=>{e.preventDefault();close();};dialog.onclose=()=>{for(const id of pending.keys())cleanup(id);clearPendingCover();};
-async function edit(){if(dialog.open||!loaded||!await api?.isAdmin())return;if(dialog.open)return;draft=copy(live);layoutInput.value=draft.layout;widthInput.value=draft.width;gapInput.value=draft.gap;dirty=false;status.textContent='';draw();dialog.showModal();}
-open.onclick=edit;area.ondblclick=e=>{if(!e.target.closest('button')&&window.SUY_IS_ADMIN)edit();};
-function addFiles(files){if(busy)return;const available=target?1:40-draft.items.length;const valid=[...files].filter(f=>['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(f.type)&&f.size<=(f.type.startsWith('video/')?50:10)*1024*1024);status.textContent=valid.length!==files.length?'Photos: up to 10 MB. Videos: up to 50 MB (MP4, WebM or MOV).':valid.length>available?'Up to 40 photos or videos.':'';for(const f of valid.slice(0,available)){const item=target?draft.items.find(i=>i.id===target):{id:crypto.randomUUID(),alt:f.name.replace(/\.[^.]+$/,'')};if(!item)break;cleanup(item.id);const url=URL.createObjectURL(f);pending.set(item.id,{file:f,url});item.src=url;item.type=f.type.startsWith('video/')?'video':'photo';mediaFilter=item.type;if(!target)draft.items.push(item);dirty=true;}target=null;draw();}
-file.onchange=()=>addFiles(file.files);
-dialog.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};dialog.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();target=null;addFiles(e.dataTransfer.files);}};
-dialog.addEventListener('click',async e=>{
- const button=e.target.closest('button[data-action]'),action=button?.dataset.action;if(!action||busy)return;
- if(action==='close')return close();
- if(action==='reset-cover'){clearPendingCover();draft.cover='';dirty=true;draw();return;}
- if(action==='photos'||action==='videos'){mediaFilter=action==='videos'?'video':'photo';draw();return;}
- if(action==='add'||action==='replace'){target=action==='replace'?button.closest('li').dataset.id:null;file.multiple=!target;file.value='';file.click();return;}
- if(action==='save'){
-  busy=true;dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);status.textContent='Saving photos…';
-  try{if(!await api.isAdmin())throw Error('Admin login required.');const latest=await api.loadContent(key);if((latest?.revision||'')!==draft.revision)throw Error('Photos changed in another tab. Reopen this editor before saving.');const next=copy(draft);if(pendingCover)next.cover=pendingCover.saved||(pendingCover.saved=await api.uploadPublic(pendingCover.file,'tv-photos'));for(const item of next.items){const v=pending.get(item.id);if(v)item.src=v.saved||(v.saved=await api.uploadPublic(v.file,v.file.type.startsWith('video/')?'tv-videos':'tv-photos'));}next.revision=crypto.randomUUID();await api.saveContent(key,next);live=normalize(next);paint();dirty=false;dialog.close();}
-  catch(error){status.textContent=error.message;}finally{busy=false;dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);draw();}return;
- }
- const id=button.closest('li')?.dataset.id,i=draft.items.findIndex(v=>v.id===id);if(i<0)return;
- if(action==='remove'){cleanup(id);draft.items.splice(i,1);}else{const group=draft.items.filter(v=>v.type===mediaFilter),position=group.findIndex(v=>v.id===id),neighbor=group[position+(action==='up'?-1:1)];if(!neighbor)return;const j=draft.items.findIndex(v=>v.id===neighbor.id);[draft.items[i],draft.items[j]]=[draft.items[j],draft.items[i]];}dirty=true;draw();
-});
-document.addEventListener('suyoon-admin-state',e=>{open.hidden=!e.detail.admin||!loaded;});
-try{if(!api)throw Error('Photo gallery unavailable.');await window.SUY_SITE_READY;const data=await api.loadContent(key);live=normalize(data);paint();loaded=true;open.hidden=!window.SUY_IS_ADMIN;}
-catch(error){document.querySelector('#tv-photo-load-status').textContent='Photos could not load. Please refresh.';console.warn(error);}
-})();
-</script>
+
 <script>(()=>{
 const compact=document.querySelector('#day-calendar'),dialog=document.querySelector('#month-calendar'),grid=dialog.querySelector('.cal-grid'),file=dialog.querySelector('input'),status=dialog.querySelector('[role=status]');
 const api=window.SUY_ADMIN,prefix='umi-calendar-',pad=n=>String(n).padStart(2,'0');
@@ -215,21 +110,15 @@ const dateKey=d=>monthKey(d)+'-'+pad(d.getDate());
 const monthName=d=>d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
 let month,photos=new Map(),request=0,selected='',busy=false;
 function today(){
- const d=new Date(),year=d.getFullYear(),grid=compact.querySelector('.cal-year-grid');
- compact.querySelector('.cal-year').textContent=year;
- compact.setAttribute('aria-label','Open photo calendar, '+d.toLocaleDateString(undefined,{dateStyle:'full'}));
- grid.replaceChildren();
- for(let m=0;m<12;m++){
- const first=new Date(year,m,1),last=new Date(year,m+1,0).getDate();
- const block=document.createElement('span'),name=document.createElement('em'),days=document.createElement('span');
- block.className='cal-block';days.className='cal-dates';
- name.textContent=first.toLocaleDateString('en',{month:'short'});
- for(let n=1;n<=last;n++){const num=document.createElement('span');num.textContent=n;
- if(n===1)num.style.gridColumnStart=first.getDay()+1;
- if(m===d.getMonth()&&n===d.getDate())num.setAttribute('aria-current','date');
- days.append(num)}
- block.append(name,days);grid.append(block)
- }}
+ const d=new Date(),days=compact.querySelector('.sketch-days');
+ compact.querySelector('.sketch-month').textContent=d.toLocaleDateString(undefined,{month:'long'});
+ compact.setAttribute('aria-label','Open calendar, '+d.toLocaleDateString(undefined,{dateStyle:'full'}));
+ days.replaceChildren();
+ for(let i=0;i<7;i++){const label=document.createElement('small');label.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});days.append(label)}
+ const start=new Date(d.getFullYear(),d.getMonth(),1).getDay(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ for(let i=0;i<start;i++)days.append(document.createElement('span'));
+ for(let n=1;n<=last;n++){const num=document.createElement('span');num.textContent=n;if(n===d.getDate())num.setAttribute('aria-current','date');days.append(num)}
+}
 function draw(){
  grid.replaceChildren();
  for(let i=0;i<7;i++){const h=document.createElement('small');h.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});grid.append(h)}
