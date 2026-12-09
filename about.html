@@ -34,7 +34,10 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .photo-album button,#photo-viewer button{background:transparent;color:inherit;border:0;cursor:pointer;padding:0;min-width:40px;min-height:40px}
 .photo-window{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .photo-strip{--thumb:clamp(58px,8vw,96px);display:flex;align-items:center;height:calc(var(--thumb)*3);will-change:transform}
-.photo-strip .photo-card{flex:0 0 var(--thumb);height:calc(var(--thumb)*1.48);padding:0 3px;box-sizing:border-box;cursor:zoom-in}
+.photo-strip .photo-card{position:relative;flex:0 0 auto;height:calc(var(--thumb)*1.45);padding:0 4px;box-sizing:border-box;cursor:zoom-in}
+.photo-strip .photo-face,.photo-strip .photo-face img,.photo-strip .photo-face video{height:100%;width:auto;object-fit:contain}
+@media (any-hover:hover){.photo-card.is-hovered{z-index:1}.photo-card.is-hovered .photo-face{transform:scale(1.28)}}
+@media (prefers-reduced-motion:no-preference){.photo-strip .photo-face{transition:transform .18s ease}}
 .photo-face,.photo-face img,.photo-face video{display:block;width:100%;height:100%;object-fit:cover}
 #photo-viewer{background:white;color:#333;border:0;padding:42px 12px 12px;width:fit-content;max-width:95vw;box-sizing:border-box}
 #photo-viewer::backdrop{background:#fffE}
@@ -98,25 +101,16 @@ updatePlay();})();</script>
 <script>(()=>{
 const strip=document.querySelector('.photo-strip'),nav=document.querySelector('.photo-nav'),toggle=document.querySelector('#photo-play');
 const dispenser=strip.closest('.photo-dispenser');
-let items=[],offset=0,width=0,frame=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function paint(){
- const center=strip.clientWidth/2, spread=width*.78;
- strip.style.transform='translate3d('+(-offset-spread)+'px,0,0)';
- for(const [i,card] of Array.from(strip.children).entries()){
- const x=(i+.5)*width-offset-center;
- const left=Math.max(-1,Math.min(1,(x-width/2)/width));
- const right=Math.max(-1,Math.min(1,(x+width/2)/width));
- const scale=1+(right-left)*.78;
- card.style.transform='translateX('+(spread*(1+(left+right)/2))+'px) scale('+scale+')'
- }
-}
+let items=[],offset=0,frame=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(){strip.style.transform='translate3d('+(-offset)+'px,0,0)'}
+let hovered=null;
 const viewer=document.querySelector("#photo-viewer");
 function active(){return !viewer.open&&playing&&!document.hidden&&!document.querySelector('#tv-photo-editor')?.open}
 function advance(delta){
- if(!width||!strip.children.length)return;
+ if(!strip.children.length||!strip.firstElementChild.offsetWidth)return;
  offset+=delta;
- while(offset<0){strip.prepend(strip.lastElementChild);offset+=width}
- while(offset>=width){strip.append(strip.firstElementChild);offset-=width}
+ while(offset<0){const end=strip.lastElementChild;offset+=end.getBoundingClientRect().width;strip.prepend(end)}
+ while(offset>=strip.firstElementChild.getBoundingClientRect().width){const first=strip.firstElementChild;offset-=first.getBoundingClientRect().width;strip.append(first)}
  paint()
 }
 function tick(now){frame=0;if(!active())return;if(last)advance(-Math.min(now-last,64)*.032);last=now;frame=requestAnimationFrame(tick)}
@@ -124,15 +118,14 @@ function sync(){
  cancelAnimationFrame(frame);last=0;
  toggle.textContent=playing?'Ⅱ':'▷';toggle.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
  for(const v of strip.querySelectorAll('video')){if(active()&&v.dataset.visible==='true')v.play().catch(()=>{});else v.pause()}
- if(active()&&items.length)frame=requestAnimationFrame(tick)
+ if(active()&&!hovered&&items.length)frame=requestAnimationFrame(tick)
 }
 const observer=new IntersectionObserver(entries=>{for(const e of entries){const v=e.target;v.dataset.visible=String(e.isIntersecting);if(active()&&e.isIntersecting)v.play().catch(()=>{});else v.pause()}},{root:strip.parentNode,threshold:.2});
 function build(){
- const previousWidth=width;observer.disconnect();strip.replaceChildren();dispenser.hidden=!items.length;nav.hidden=!items.length;
+ hovered=null;observer.disconnect();strip.replaceChildren();dispenser.hidden=!items.length;nav.hidden=!items.length;
  if(!items.length){sync();return}
- const first=makeCard(items[0],0);strip.append(first);width=first.getBoundingClientRect().width;
- offset=previousWidth?offset/previousWidth*width:0;
- const count=Math.max(items.length,Math.ceil(strip.clientWidth/width)+4);
+ const first=makeCard(items[0],0);strip.append(first);offset=0;
+ const count=Math.max(items.length,Math.ceil(strip.clientWidth/40)+2);
  const total=Math.ceil(count/items.length)*items.length;
  for(let i=1;i<total;i++)strip.append(makeCard(items[i%items.length],i%items.length));
  for(const v of strip.querySelectorAll('video'))observer.observe(v);
@@ -148,6 +141,8 @@ function makeCard(item,i){
  const card=document.createElement('button');card.type='button';card.className='photo-card';
  card.setAttribute('aria-label','Open gallery item '+(i+1));card.setAttribute('aria-haspopup','dialog');
  const face=document.createElement('span');face.className='photo-face';face.append(mediaFor(item,false));card.append(face);
+ card.onpointerenter=e=>{if(e.pointerType==='mouse'){hovered=card;card.classList.add('is-hovered');sync()}};
+ card.onpointerleave=()=>{card.classList.remove('is-hovered');if(hovered===card){hovered=null;sync()}};
  card.onclick=()=>{
  const media=mediaFor(item,true);viewer.querySelector('.photo-face').replaceChildren(media);
  viewer.querySelector('.photo-note').textContent=item.note||'';
@@ -157,7 +152,7 @@ function makeCard(item,i){
 viewer.querySelector('button').onclick=()=>viewer.close();
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 viewer.onclose=()=>{viewer.querySelector('video')?.pause();viewer.querySelector('.photo-face').replaceChildren()};
-nav.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>advance(Number(b.dataset.step)*width));
+nav.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>advance(b.dataset.step==='1'?strip.firstElementChild.getBoundingClientRect().width-offset:-(offset||strip.lastElementChild.getBoundingClientRect().width)));
 toggle.onclick=()=>{playing=!playing;sync()};
 document.addEventListener('visibilitychange',sync);
 new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
