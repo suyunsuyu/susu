@@ -43,6 +43,14 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .ticket-nav{justify-content:center;margin-top:12px}.ticket-nav button{border:0;font:16px Georgia,serif;min-width:44px}.ticket-nav output{font:12px monospace}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ticket-strip{transition:none}}
+.ticket-dispenser{display:flex;align-items:center;max-width:880px;margin:auto;--roll-width:clamp(48px,9vw,98px)}
+.ticket-window{flex:1;min-width:0}
+.ticket-strip{transition:none;will-change:transform}
+.paper-roll{position:relative;z-index:1;flex:0 0 var(--roll-width);height:clamp(73px,8vw,103px);border-radius:30% 26% 25% 32% / 15% 15% 19% 19%;background:linear-gradient(90deg,#ab865a,#e7cda5 18%,#f4dfbc 44%,#c4a17a 86%,#866341);box-shadow:inset 0 -2px 3px #865b3755,1px 3px 5px #59402a26}
+.paper-roll::before{content:'';position:absolute;inset:-10% 0 auto;height:29%;border-radius:50%;background:radial-gradient(ellipse at center,#634931 0 12%,#9c794f 13% 19%,transparent 20%),repeating-radial-gradient(ellipse at center,#edd7b2 0 3%,#bca079 4%,#e8cfa7 6%);border:1px solid #c1a178}
+.ticket-note{position:absolute;inset:15% 6% 15% 62%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:3px;color:#634d36}
+.ticket-note small{font:9px/1.1 monospace;letter-spacing:.06em;color:#795e40}
+.ticket-note span{white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(9px,.9vw,12px)/1.18 Georgia,serif}
 </style></head>
 <body class="cat-photo-page">
 <a class="cat-home" href="index.html" aria-label="Back to home"><span>Home</span></a>
@@ -60,7 +68,7 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 </section>
 <section class="ticket-album tv-photo-area" aria-label="Souvenir ticket slideshow">
 <header class="ticket-heading"><button id="tv-photos-open" type="button" aria-label="Manage ticket photos and videos" hidden>＋</button></header>
-<div class="ticket-window"><div class="ticket-strip"></div></div>
+<div class="ticket-dispenser" hidden><div class="paper-roll" aria-hidden="true"></div><div class="ticket-window"><div class="ticket-strip"></div></div></div>
 <div class="ticket-nav" hidden><button type="button" data-step="-1" aria-label="Previous ticket">←</button><button id="ticket-play" type="button" aria-label="Pause slideshow">Ⅱ</button><button type="button" data-step="1" aria-label="Next ticket">→</button></div>
 <p id="tv-photo-load-status" role="status"></p></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -95,38 +103,53 @@ document.addEventListener('umi-photos-updated',e=>{
 updatePlay();})();</script>
 <script>(()=>{
 const strip=document.querySelector('.ticket-strip'),nav=document.querySelector('.ticket-nav'),toggle=document.querySelector('#ticket-play');
-let index=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function position(){const card=strip.children[index];if(!card)return;const w=card.getBoundingClientRect().width;strip.style.transform='translateX('+(strip.clientWidth/2-(index+.5)*w)+'px)';}
-function display(){
- clearTimeout(timer);position();
- const cards=[...strip.children],card=cards[index];nav.hidden=cards.length<2;
- toggle.textContent=playing?'Ⅱ':'▷';toggle.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
- cards.forEach((node,i)=>{node.setAttribute('aria-current',String(i===index));const v=node.querySelector('video');if(v&&i!==index)v.pause()});
- if(!card)return;
- const video=card.querySelector('video');
- if(!playing||document.hidden||document.querySelector('#tv-photo-editor')?.open){video?.pause();return;}
- if(video){video.muted=true;video.play().catch(()=>{if(cards[index]===card&&playing&&cards.length>1)timer=setTimeout(()=>step(1),6500)})}
- else if(cards.length>1)timer=setTimeout(()=>step(1),6500);
+const dispenser=strip.closest('.ticket-dispenser');
+let items=[],offset=0,width=0,frame=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(){strip.style.transform='translate3d('+(-offset)+'px,0,0)'}
+function active(){return playing&&!document.hidden&&!document.querySelector('#tv-photo-editor')?.open}
+function advance(delta){
+ if(!width||!strip.children.length)return;
+ offset+=delta;
+ while(offset<0){strip.prepend(strip.lastElementChild);offset+=width}
+ while(offset>=width){strip.append(strip.firstElementChild);offset-=width}
+ paint()
 }
-function step(n){if(!strip.children.length)return;index=(index+n+strip.children.length)%strip.children.length;display()}
-nav.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(Number(b.dataset.step)));
-toggle.onclick=()=>{playing=!playing;display()};
-document.addEventListener('visibilitychange',display);
-document.addEventListener('close',e=>{if(e.target.id==='tv-photo-editor')display()},true);
-document.querySelector('#tv-photos-open').addEventListener('click',()=>queueMicrotask(display));
-new ResizeObserver(position).observe(strip);
-document.addEventListener('umi-tv-photos-updated',e=>{
- const items=e.detail.items;index=0;strip.replaceChildren(...items.map((item,i)=>{
+function tick(now){frame=0;if(!active())return;if(last)advance(-Math.min(now-last,64)*.032);last=now;frame=requestAnimationFrame(tick)}
+function sync(){
+ cancelAnimationFrame(frame);last=0;
+ toggle.textContent=playing?'Ⅱ':'▷';toggle.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
+ for(const v of strip.querySelectorAll('video')){if(active()&&v.dataset.visible==='true')v.play().catch(()=>{});else v.pause()}
+ if(active()&&items.length)frame=requestAnimationFrame(tick)
+}
+const observer=new IntersectionObserver(entries=>{for(const e of entries){const v=e.target;v.dataset.visible=String(e.isIntersecting);if(active()&&e.isIntersecting)v.play().catch(()=>{});else v.pause()}},{root:strip.parentNode,threshold:.2});
+function build(){
+ const previousWidth=width;observer.disconnect();strip.replaceChildren();dispenser.hidden=!items.length;nav.hidden=!items.length;
+ if(!items.length){sync();return}
+ const first=makeCard(items[0],0);strip.append(first);width=first.getBoundingClientRect().width;
+ offset=previousWidth?offset/previousWidth*width:0;
+ const count=Math.max(items.length,Math.ceil(strip.clientWidth/width)+2);
+ const total=Math.ceil(count/items.length)*items.length;
+ for(let i=1;i<total;i++)strip.append(makeCard(items[i%items.length],i%items.length));
+ for(const v of strip.querySelectorAll('video'))observer.observe(v);
+ paint();sync()
+}
+function makeCard(item,i){
  const card=document.createElement('article');card.className='ticket-card';
- card.innerHTML='<div class="ticket-face"></div>';
+ card.innerHTML='<div class="ticket-face"></div><div class="ticket-note"><small></small><span></span></div>';
+ card.querySelector('small').textContent='Nº '+String(i+1).padStart(4,'0');
+ card.querySelector('.ticket-note span').textContent=item.note||'';
  const video=item.type==='video',media=document.createElement(video?'video':'img');
- if(video){media.controls=true;media.muted=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label',item.alt||'Umi video');media.onended=()=>{if(index===i&&playing&&items.length>1)step(1)}}
+ if(video){media.controls=true;media.muted=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label',item.alt||'Umi video');media.loop=true}
  else{media.alt=item.alt||'Umi photo';media.loading=i?'lazy':'eager'}
- media.src=item.src;card.firstChild.append(media);return card}));
- document.querySelector('.ticket-window').hidden=!items.length;
- document.querySelector('#tv-photo-load-status').textContent='';
- display()
-});
+ media.src=item.src;card.firstChild.append(media);return card
+}
+nav.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>advance(Number(b.dataset.step)*width));
+toggle.onclick=()=>{playing=!playing;sync()};
+document.addEventListener('visibilitychange',sync);
+new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+let measured=0;
+new ResizeObserver(()=>{if(strip.clientWidth!==measured){measured=strip.clientWidth;build()}}).observe(strip.parentNode);
+document.addEventListener('umi-tv-photos-updated',e=>{items=e.detail.items;offset=0;build()});
 })();</script>
 <script src="cat-photo-gallery.js?v=6-no-frame"></script>
 <script>(async()=>{
@@ -136,7 +159,7 @@ const safe=src=>typeof src==='string'&&(/^https:\/\//i.test(src)||/^assets\/carg
 const layouts=['grid3','grid2','grid4','single','featured'];
 const clamp=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Number(value))):fallback;
 const settings=value=>({layout:layouts.includes(value?.layout)?value.layout:'grid3',width:clamp(value?.width,480,1040,780),gap:clamp(value?.gap,4,32,12)});
-const normalize=value=>({...settings(value),revision:value?.revision||'',cover:safe(value?.cover)?value.cover:'',items:(Array.isArray(value?.items)?value.items:[]).filter(i=>i&&safe(i.src)).slice(0,40).map(i=>({id:String(i.id||crypto.randomUUID()),src:i.src,type:i.type==='video'||/\.(mp4|webm|mov)(?:[?#]|$)/i.test(i.src)?'video':'photo',alt:String(i.alt||'').slice(0,160)}))});
+const normalize=value=>({...settings(value),revision:value?.revision||'',cover:safe(value?.cover)?value.cover:'',items:(Array.isArray(value?.items)?value.items:[]).filter(i=>i&&safe(i.src)).slice(0,40).map(i=>({id:String(i.id||crypto.randomUUID()),src:i.src,type:i.type==='video'||/\.(mp4|webm|mov)(?:[?#]|$)/i.test(i.src)?'video':'photo',alt:String(i.alt||'').slice(0,160),note:String(i.note||'').slice(0,24)}))});
 const copy=v=>JSON.parse(JSON.stringify(v));
 let live={items:[],revision:''},draft,dirty=false,busy=false,target=null,loaded=false,mediaFilter='photo';
 const pending=new Map();
@@ -160,7 +183,7 @@ coverFile.onchange=()=>{
  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(selected.type)||selected.size>10*1024*1024){status.textContent='Choose a PNG, JPEG, WebP or GIF up to 10 MB.';return;}
  clearPendingCover();pendingCover={file:selected,url:URL.createObjectURL(selected)};coverPreview.src=pendingCover.url;dirty=true;status.textContent='';
 };
-function draw(){const cover=pendingCover?.url||draft.cover||defaultCover;if(cover)coverPreview.src=cover;else coverPreview.removeAttribute('src');for(const [action,type] of [['photos','photo'],['videos','video']])dialog.querySelector('[data-action='+action+']').setAttribute('aria-pressed',String(mediaFilter===type));list.replaceChildren(...draft.items.filter(item=>item.type===mediaFilter).map((item,i)=>{const row=document.createElement('li');row.dataset.id=item.id;const img=document.createElement(item.type==='video'?'video':'img');img.src=item.src;if(item.type==='video'){img.controls=true;img.muted=true;img.preload='metadata';}else img.alt=item.alt;const body=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input');label.textContent=(item.type==='video'?'Videos':'Photos')+' description';input.value=item.alt;input.maxLength=160;input.oninput=()=>{item.alt=input.value;dirty=true;};label.append(input);body.append(label);const actions=document.createElement('div');actions.className='photo-actions';for(const [action,text] of [['up','Earlier'],['down','Later'],['replace','Replace'],['remove','Remove']]){const b=document.createElement('button');b.type='button';b.dataset.action=action;b.textContent=text;if(action==='up'||action==='down'){b.setAttribute('aria-label',action==='up'?'Move earlier':'Move later');b.disabled=action==='up'?i===0:i===draft.items.filter(v=>v.type===mediaFilter).length-1;}actions.append(b);}body.append(actions);row.append(img,body);return row;}));}
+function draw(){const cover=pendingCover?.url||draft.cover||defaultCover;if(cover)coverPreview.src=cover;else coverPreview.removeAttribute('src');for(const [action,type] of [['photos','photo'],['videos','video']])dialog.querySelector('[data-action='+action+']').setAttribute('aria-pressed',String(mediaFilter===type));list.replaceChildren(...draft.items.filter(item=>item.type===mediaFilter).map((item,i)=>{const row=document.createElement('li');row.dataset.id=item.id;const img=document.createElement(item.type==='video'?'video':'img');img.src=item.src;if(item.type==='video'){img.controls=true;img.muted=true;img.preload='metadata';}else img.alt=item.alt;const body=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input');label.textContent=(item.type==='video'?'Videos':'Photos')+' description';input.value=item.alt;input.maxLength=160;input.oninput=()=>{item.alt=input.value;dirty=true;};label.append(input);body.append(label);const noteLabel=document.createElement('label'),note=document.createElement('input');noteLabel.textContent='Ticket note';note.value=item.note||'';note.maxLength=24;note.oninput=()=>{item.note=note.value;dirty=true};noteLabel.append(note);body.append(noteLabel);const actions=document.createElement('div');actions.className='photo-actions';for(const [action,text] of [['up','Earlier'],['down','Later'],['replace','Replace'],['remove','Remove']]){const b=document.createElement('button');b.type='button';b.dataset.action=action;b.textContent=text;if(action==='up'||action==='down'){b.setAttribute('aria-label',action==='up'?'Move earlier':'Move later');b.disabled=action==='up'?i===0:i===draft.items.filter(v=>v.type===mediaFilter).length-1;}actions.append(b);}body.append(actions);row.append(img,body);return row;}));}
 function cleanup(id){const v=pending.get(id);if(v){URL.revokeObjectURL(v.url);pending.delete(id);}}
 function close(){if(!busy&&(!dirty||confirm('Discard unsaved photo changes?')))dialog.close();}
 dialog.oncancel=e=>{e.preventDefault();close();};dialog.onclose=()=>{for(const id of pending.keys())cleanup(id);clearPendingCover();};
