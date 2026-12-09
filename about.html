@@ -31,19 +31,19 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .corridor-controls{justify-content:center}
 [hidden]{display:none!important}
 @media(min-width:800px){main.cat-picture-show{max-width:1500px}.cat-picture-show .cat-photo-area{grid-template-columns:var(--rail) minmax(0,860px) minmax(135px,220px)}}
-#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;box-sizing:border-box;width:min(100%,208px);padding:21px 9px 14px;background:white;color:#282828;border:1.4px solid currentColor;border-radius:3% 1% 2% 1%;cursor:pointer;text-align:center}
+#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;box-sizing:border-box;width:min(100%,156px);padding:14px 7px 10px;background:white;color:#282828;border:1.4px solid currentColor;border-radius:3% 1% 2% 1%;cursor:pointer;text-align:center}
 #day-calendar::before,#day-calendar::after{content:'';position:absolute;top:-9px;width:7px;height:15px;border:1.4px solid currentColor;border-radius:48%;background:white;transform:rotate(-5deg)}
 #day-calendar::before{left:18%}#day-calendar::after{right:18%;transform:rotate(5deg)}
-.sketch-month{display:block;padding-bottom:9px;border-bottom:1px solid #444;font:italic clamp(17px,1.65vw,24px)/1.2 Georgia,serif}
-.sketch-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;padding-top:8px;font:clamp(9px,.9vw,13px)/1.65 Arial,sans-serif}
+.sketch-month{display:block;padding-bottom:9px;border-bottom:1px solid #444;font:italic 15px/1.2 Georgia,serif}
+.sketch-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;padding-top:6px;font:10px/1.55 Arial,sans-serif}
 .sketch-days small{font:9px/1.7 Arial,sans-serif;color:#666}
 .sketch-days [aria-current=date],.cal-day [aria-current=date]{position:relative;display:inline-grid;place-items:center;justify-self:center;min-width:1.4em}
 .sketch-days [aria-current=date]::after,.cal-day [aria-current=date]::after{content:'';position:absolute;inset:-1px -2px;border:1.6px solid #bb342f;border-radius:48% 53% 44% 55%;transform:rotate(-12deg);pointer-events:none}
-@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;width:min(100%,200px);margin:35px auto 0}}
+@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;width:min(100%,150px);margin:35px auto 0}}
 #month-calendar{width:min(880px,95vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:1px solid #d8d4ca;background:#fff;color:#3c3934;padding:clamp(10px,2.8vw,32px)}
 #month-calendar::backdrop{background:#fff}
 #month-calendar header{display:flex;gap:8px;align-items:center;margin-bottom:18px}
-#month-calendar h2{flex:1;margin:0;font:normal clamp(21px,4vw,36px) Georgia,serif}
+#month-calendar h2{flex:1;margin:0;font:normal clamp(15px,1.4vw,19px) Georgia,serif}
 #month-calendar button{border:0;background:transparent;color:inherit;cursor:pointer;min-width:30px;min-height:30px;padding:0}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-grid>small{text-align:center;padding-bottom:8px;font:11px Arial,sans-serif}
@@ -107,11 +107,11 @@ const compact=document.querySelector('#day-calendar'),dialog=document.querySelec
 const api=window.SUY_ADMIN,prefix='umi-calendar-',pad=n=>String(n).padStart(2,'0');
 const monthKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const dateKey=d=>monthKey(d)+'-'+pad(d.getDate());
-const monthName=d=>d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+const monthName=d=>d.getFullYear()+'.'+pad(d.getMonth()+1);
 let month,photos=new Map(),request=0,selected='',busy=false;
 function today(){
  const d=new Date(),days=compact.querySelector('.sketch-days');
- compact.querySelector('.sketch-month').textContent=d.toLocaleDateString(undefined,{month:'long'});
+ compact.querySelector('.sketch-month').textContent=String(d.getMonth()+1);
  compact.setAttribute('aria-label','Open calendar, '+d.toLocaleDateString(undefined,{dateStyle:'full'}));
  days.replaceChildren();
  for(let i=0;i<7;i++){const label=document.createElement('small');label.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});days.append(label)}
