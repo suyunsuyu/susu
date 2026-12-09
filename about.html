@@ -50,7 +50,25 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 #photo-viewer .photo-note:empty{display:none}
 #photo-viewer button{position:absolute;right:2px;top:0;font-size:22px}
 [hidden]{display:none!important}
-#tv-photos-open{padding:0 13px;border:1px solid #d8d8d8;background:white;color:#353535;font:13px/1.4 Arial,sans-serif}</style></head>
+#tv-photos-open{padding:0 13px;border:1px solid #d8d8d8;background:white;color:#353535;font:13px/1.4 Arial,sans-serif}
+@media(min-width:800px){main.cat-picture-show{max-width:1500px}.cat-picture-show .cat-photo-area{grid-template-columns:var(--rail) minmax(0,860px) minmax(135px,220px)}}
+#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;width:clamp(110px,13vw,190px);margin-top:30px;padding:22px 8px 14px;background:#f8f6f1;color:#35312e;border:1px solid #dcd8d1;border-top:5px solid #45423f;box-shadow:0 3px #f9f8f4,0 4px #cac7bf,0 7px 10px #29241b12;cursor:pointer;text-align:center}
+#day-calendar::before{content:'';position:absolute;width:34%;aspect-ratio:1;left:33%;top:0;transform:translateY(-51%) rotate(45deg);border-left:1px solid #7b7770;border-top:1px solid #7b7770;clip-path:polygon(0 0,100% 0,0 100%);z-index:-1}
+#day-calendar span{display:block;font:11px/1.4 Arial,sans-serif;letter-spacing:.09em}#day-calendar strong{display:block;font:normal clamp(44px,5.5vw,82px)/1.15 Georgia,serif}
+@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;margin:48px auto 0}}
+#month-calendar{width:min(880px,95vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:1px solid #d8d4ca;background:#faf9f5;color:#3c3934;padding:clamp(10px,2.8vw,32px)}
+#month-calendar::backdrop{background:#28252066}
+#month-calendar header{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+#month-calendar h2{flex:1;margin:0;font:normal clamp(21px,4vw,36px) Georgia,serif}
+#month-calendar button{border:0;background:transparent;color:inherit;cursor:pointer;min-width:30px;min-height:30px;padding:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-grid>small{text-align:center;padding-bottom:8px;font:11px Arial,sans-serif}
+.cal-day{position:relative;min-height:clamp(64px,9vw,108px);border-top:1px solid #d6d1c8;padding:5px 3px;box-sizing:border-box}
+.cal-day time{font:14px Georgia,serif}.cal-day [aria-current=date]{background:#3c3934;color:white;border-radius:50%;display:inline-grid;place-items:center;width:21px;height:21px}
+.cal-day button{position:absolute;right:0;top:0;font-size:17px}
+.cal-day img{display:block;width:94%;height:clamp(34px,5vw,68px);object-fit:cover;margin:6px auto 0;clip-path:polygon(0 6%,10% 0,20% 5%,30% 0,40% 5%,50% 0,60% 5%,70% 0,80% 5%,90% 0,100% 6%,97% 22%,100% 36%,97% 50%,100% 65%,97% 80%,100% 94%,90% 100%,80% 95%,70% 100%,60% 95%,50% 100%,40% 95%,30% 100%,20% 95%,10% 100%,0 94%,3% 80%,0 65%,3% 50%,0 36%,3% 22%)}
+#cal-status:empty{display:none}
+</style></head>
 <body class="cat-photo-page">
 
 <a class="cat-home" href="index.html" aria-label="Back to home"><span>Home</span></a>
@@ -64,12 +82,12 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 </div>
 <div class="corridor-controls"><button id="corridor-play" type="button" aria-label="Pause slideshow" aria-pressed="true" data-playing="true"><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button></div>
 <div id="corridor-thumbnails" class="corridor-thumbnails" aria-label="Choose a photo"></div>
-<p id="cat-photo-load-status" role="status"></p>
+<p id="cat-photo-load-status" role="status"></p><button type="button" id="day-calendar" aria-haspopup="dialog" aria-label="Open photo calendar"><span></span><strong></strong><span></span></button>
 </section>
 <section class="photo-album tv-photo-area" aria-label="Umi’s photo wall">
 <header class="photo-heading" id="gallery-upload"><button id="tv-photos-open" type="button" aria-haspopup="dialog" hidden>＋ Upload photos / videos</button></header>
 <div class="photo-wall"></div>
-<p id="tv-photo-load-status" role="status"></p></section></main><dialog id="photo-viewer" aria-label="Photo viewer"><button type="button" aria-label="Close">×</button><div class="photo-face"></div><p class="photo-note"></p></dialog>
+<p id="tv-photo-load-status" role="status"></p></section></main><dialog id="month-calendar" aria-labelledby="cal-month"><header><h2 id="cal-month"></h2><button data-move="-1" aria-label="Previous month">←</button><button data-move="1" aria-label="Next month">→</button><button id="cal-close" aria-label="Close calendar">×</button></header><div class="cal-grid"></div><input id="cal-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><p id="cal-status" role="status"></p></dialog><dialog id="photo-viewer" aria-label="Photo viewer"><button type="button" aria-label="Close">×</button><div class="photo-face"></div><p class="photo-note"></p></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20260818-imgfix2"></script>
 <script src="supabase-site.js?v=20261002-font3"></script>
@@ -184,4 +202,43 @@ try{if(!api)throw Error('Photo gallery unavailable.');await window.SUY_SITE_READ
 catch(error){document.querySelector('#tv-photo-load-status').textContent='Photos could not load. Please refresh.';console.warn(error);}
 })();
 </script>
-</body></html>
+<script>(()=>{
+const compact=document.querySelector('#day-calendar'),dialog=document.querySelector('#month-calendar'),grid=dialog.querySelector('.cal-grid'),file=dialog.querySelector('input'),status=dialog.querySelector('[role=status]');
+const api=window.SUY_ADMIN,prefix='umi-calendar-',pad=n=>String(n).padStart(2,'0');
+const monthKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const dateKey=d=>monthKey(d)+'-'+pad(d.getDate());
+const monthName=d=>d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+let month,photos=new Map(),request=0,selected='',busy=false;
+function today(){const d=new Date();compact.firstElementChild.textContent=monthName(d);compact.querySelector('strong').textContent=d.getDate();compact.lastElementChild.textContent=d.toLocaleDateString(undefined,{weekday:'long'})}
+function draw(){
+ grid.replaceChildren();
+ for(let i=0;i<7;i++){const h=document.createElement('small');h.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});grid.append(h)}
+ for(let i=0;i<month.getDay();i++)grid.append(document.createElement('div'));
+ const last=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+ for(let n=1;n<=last;n++){
+ const key=monthKey(month)+'-'+pad(n),cell=document.createElement('div'),date=document.createElement('time');cell.className='cal-day';date.dateTime=key;date.textContent=n;
+ if(key===dateKey(new Date()))date.setAttribute('aria-current','date');cell.append(date);
+ if(window.SUY_IS_ADMIN){const add=document.createElement('button');add.textContent='＋';add.disabled=busy;add.setAttribute('aria-label','Upload photo for '+key);add.onclick=()=>{selected=key;file.value='';file.click()};cell.append(add)}
+ const src=photos.get(key);if(typeof src==='string'&&src.startsWith('https://')){const img=document.createElement('img');img.alt=key;img.src=src;cell.append(img)}
+ grid.append(cell)
+ }}
+async function refresh(){
+ const id=++request;photos=new Map();dialog.querySelector('h2').textContent=monthName(month);status.textContent='';draw();
+ try{await window.SUY_SITE_READY;const {data,error}=await api.sb.from('site_content').select('key,data').like('key',prefix+monthKey(month)+'-%');if(error)throw error;if(id!==request)return;
+ photos=new Map(data.map(row=>[row.key.slice(prefix.length),row.data?.src]));draw()
+ }catch{if(id===request)status.textContent='Could not load calendar photos.'}
+}
+compact.onclick=()=>{const d=new Date();month=new Date(d.getFullYear(),d.getMonth(),1);dialog.showModal();refresh()};
+dialog.querySelector('#cal-close').onclick=()=>dialog.close();
+dialog.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+Number(b.dataset.move),1);refresh()});
+file.onchange=async()=>{
+ const image=file.files[0],key=selected;if(!image||busy||!key)return;
+ if(!['image/jpeg','image/png','image/webp','image/gif'].includes(image.type)||image.size>10*1024*1024){status.textContent='Choose a JPG, PNG, WebP or GIF under 10 MB.';return}
+ busy=true;draw();status.textContent='Saving photo…';
+ try{if(!await api.isAdmin())throw Error('Admin login required.');const src=await api.uploadPublic(image,'calendar');await api.saveContent(prefix+key,{src});await refresh()}
+ catch(e){status.textContent=e.message||'Could not save photo.'}finally{busy=false;draw()}
+};
+document.addEventListener('suyoon-admin-state',()=>{if(dialog.open)draw()});
+function tickDate(){today();const d=new Date();setTimeout(tickDate,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d+100)}
+tickDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)today()})
+})();</script></body></html>
