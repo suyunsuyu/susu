@@ -52,12 +52,18 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 [hidden]{display:none!important}
 #tv-photos-open{padding:0 13px;border:1px solid #d8d8d8;background:white;color:#353535;font:13px/1.4 Arial,sans-serif}
 @media(min-width:800px){main.cat-picture-show{max-width:1500px}.cat-picture-show .cat-photo-area{grid-template-columns:var(--rail) minmax(0,860px) minmax(135px,220px)}}
-#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;width:clamp(110px,13vw,190px);margin-top:30px;padding:22px 8px 14px;background:#f8f6f1;color:#35312e;border:1px solid #dcd8d1;border-top:5px solid #45423f;box-shadow:0 3px #f9f8f4,0 4px #cac7bf,0 7px 10px #29241b12;cursor:pointer;text-align:center}
-#day-calendar::before{content:'';position:absolute;width:34%;aspect-ratio:1;left:33%;top:0;transform:translateY(-51%) rotate(45deg);border-left:1px solid #7b7770;border-top:1px solid #7b7770;clip-path:polygon(0 0,100% 0,0 100%);z-index:-1}
-#day-calendar span{display:block;font:11px/1.4 Arial,sans-serif;letter-spacing:.09em}#day-calendar strong{display:block;font:normal clamp(44px,5.5vw,82px)/1.15 Georgia,serif}
-@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;margin:48px auto 0}}
-#month-calendar{width:min(880px,95vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:1px solid #d8d4ca;background:#faf9f5;color:#3c3934;padding:clamp(10px,2.8vw,32px)}
-#month-calendar::backdrop{background:#28252066}
+#day-calendar{position:relative;grid-column:3;grid-row:2;align-self:center;justify-self:center;width:clamp(134px,13vw,184px);margin-top:65px;padding:40px 11px 18px;background:linear-gradient(106deg,#e7dccb,#f7f1e6 36%,#f1e7d9);color:#35312e;border:0;border-radius:1px;box-shadow:2px 3px #e6ddce,3px 5px #d8cdbb,4px 8px 12px #29241b26;cursor:pointer;text-align:center}
+#day-calendar::before{content:'';position:absolute;bottom:100%;height:54px;left:46%;width:2px;background:repeating-linear-gradient(60deg,#ad9174 0 2px,#d6c1a7 2px 4px);box-shadow:2px 1px 2px #44351d22}
+#day-calendar::after{content:'';position:absolute;left:calc(46% - 3px);bottom:calc(100% + 51px);width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ddd4c5,#807466);box-shadow:1px 2px 3px #41362844}
+.cal-fold{position:absolute;top:1%;left:-4%;width:103%;height:21%;transform:rotate(-8deg);border-radius:3% 3% 12% 5%;background:linear-gradient(167deg,#e6dbc7,#f5efdf 49%,#e4d8c2 87%,#cbbda7);box-shadow:0 3px 4px #392a151f}
+.cal-clip{position:absolute;right:9%;top:-5px;width:19px;height:12px;background:linear-gradient(100deg,#aa9248,#e2ca6c 52%,#b9a14d);transform:rotate(13deg);box-shadow:1px 1px 2px #332d2238}
+.cal-clip::before{content:'';position:absolute;left:5px;top:-13px;width:7px;height:14px;border:1px solid #847d6d;border-radius:50% 50% 20% 20%}
+.cal-mini-month{display:block;font:normal clamp(15px,1.35vw,21px)/1.3 Georgia,serif}
+.cal-mini-days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px;font:9px/1.65 Arial,sans-serif}
+.cal-mini-days b{font-weight:400;color:#736c63}.cal-mini-days [aria-current=date]{background:#3c3934;color:white;border-radius:50%;justify-self:center;min-width:1.65em}
+@media(max-width:799px){#day-calendar{grid-column:2;grid-row:auto;margin:80px auto 0}}
+#month-calendar{width:min(880px,95vw);box-sizing:border-box;max-height:92dvh;overflow:auto;border:1px solid #d8d4ca;background:#fff;color:#3c3934;padding:clamp(10px,2.8vw,32px)}
+#month-calendar::backdrop{background:#fff}
 #month-calendar header{display:flex;gap:8px;align-items:center;margin-bottom:18px}
 #month-calendar h2{flex:1;margin:0;font:normal clamp(21px,4vw,36px) Georgia,serif}
 #month-calendar button{border:0;background:transparent;color:inherit;cursor:pointer;min-width:30px;min-height:30px;padding:0}
@@ -66,7 +72,7 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 .cal-day{position:relative;min-height:clamp(64px,9vw,108px);border-top:1px solid #d6d1c8;padding:5px 3px;box-sizing:border-box}
 .cal-day time{font:14px Georgia,serif}.cal-day [aria-current=date]{background:#3c3934;color:white;border-radius:50%;display:inline-grid;place-items:center;width:21px;height:21px}
 .cal-day button{position:absolute;right:0;top:0;font-size:17px}
-.cal-day img{display:block;width:94%;height:clamp(34px,5vw,68px);object-fit:cover;margin:6px auto 0;clip-path:polygon(0 6%,10% 0,20% 5%,30% 0,40% 5%,50% 0,60% 5%,70% 0,80% 5%,90% 0,100% 6%,97% 22%,100% 36%,97% 50%,100% 65%,97% 80%,100% 94%,90% 100%,80% 95%,70% 100%,60% 95%,50% 100%,40% 95%,30% 100%,20% 95%,10% 100%,0 94%,3% 80%,0 65%,3% 50%,0 36%,3% 22%)}
+.cal-day img{display:block;width:auto;height:auto;max-width:94%;max-height:clamp(34px,5vw,68px);object-fit:contain;margin:6px auto 0;--tooth:4px;--cut:1px;mask:linear-gradient(#000 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,radial-gradient(circle at 50% 0,transparent .85px,#000 1.2px) top / var(--tooth) var(--cut) repeat-x,radial-gradient(circle at 50% 100%,transparent .85px,#000 1.2px) bottom / var(--tooth) var(--cut) repeat-x,radial-gradient(circle at 0 50%,transparent .85px,#000 1.2px) left / var(--cut) var(--tooth) repeat-y,radial-gradient(circle at 100% 50%,transparent .85px,#000 1.2px) right / var(--cut) var(--tooth) repeat-y}
 #cal-status:empty{display:none}
 </style></head>
 <body class="cat-photo-page">
@@ -82,7 +88,7 @@ radial-gradient(circle at 100% 50%,transparent 0 calc(var(--cut) - .35px),#000 v
 </div>
 <div class="corridor-controls"><button id="corridor-play" type="button" aria-label="Pause slideshow" aria-pressed="true" data-playing="true"><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button></div>
 <div id="corridor-thumbnails" class="corridor-thumbnails" aria-label="Choose a photo"></div>
-<p id="cat-photo-load-status" role="status"></p><button type="button" id="day-calendar" aria-haspopup="dialog" aria-label="Open photo calendar"><span></span><strong></strong><span></span></button>
+<p id="cat-photo-load-status" role="status"></p><button type="button" id="day-calendar" aria-haspopup="dialog" aria-label="Open photo calendar"><i class="cal-fold" aria-hidden="true"></i><i class="cal-clip" aria-hidden="true"></i><span class="cal-mini-month"></span><span class="cal-mini-days" aria-hidden="true"></span></button>
 </section>
 <section class="photo-album tv-photo-area" aria-label="Umi’s photo wall">
 <header class="photo-heading" id="gallery-upload"><button id="tv-photos-open" type="button" aria-haspopup="dialog" hidden>＋ Upload photos / videos</button></header>
@@ -209,7 +215,16 @@ const monthKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const dateKey=d=>monthKey(d)+'-'+pad(d.getDate());
 const monthName=d=>d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
 let month,photos=new Map(),request=0,selected='',busy=false;
-function today(){const d=new Date();compact.firstElementChild.textContent=monthName(d);compact.querySelector('strong').textContent=d.getDate();compact.lastElementChild.textContent=d.toLocaleDateString(undefined,{weekday:'long'})}
+function today(){
+ const d=new Date(),mini=compact.querySelector('.cal-mini-days');
+ compact.querySelector('.cal-mini-month').textContent=monthName(d);
+ compact.setAttribute('aria-label','Open photo calendar, '+d.toLocaleDateString(undefined,{dateStyle:'full'}));
+ mini.replaceChildren();
+ for(let i=0;i<7;i++){const day=document.createElement('b');day.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});mini.append(day)}
+ const start=new Date(d.getFullYear(),d.getMonth(),1).getDay(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ for(let i=0;i<start;i++)mini.append(document.createElement('span'));
+ for(let n=1;n<=last;n++){const num=document.createElement('span');num.textContent=n;if(n===d.getDate())num.setAttribute('aria-current','date');mini.append(num)}
+}
 function draw(){
  grid.replaceChildren();
  for(let i=0;i<7;i++){const h=document.createElement('small');h.textContent=new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'});grid.append(h)}
