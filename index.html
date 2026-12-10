@@ -34,6 +34,11 @@
 .decor-row:has([aria-pressed=true]){background:#f1f1ef}
 #decor-list input{accent-color:#50504e}
 #decor-tools footer{margin-bottom:env(safe-area-inset-bottom)}
+#decoration-layer .home-nav-items{display:contents}
+.home-ornament.nav-item{display:grid;place-items:center;line-height:1;z-index:2}
+.home-ornament.nav-item>a,.home-ornament.nav-item>button{display:grid;place-items:center;width:100%;height:100%;color:#626262;font:inherit;text-decoration:none;white-space:nowrap;background:none;border:0;padding:0;pointer-events:auto}
+#decoration-layer.editing .nav-item>a,#decoration-layer.editing .nav-item>button{pointer-events:none}
+.home-ornament[data-piece="carrier"]{z-index:-1}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
@@ -44,14 +49,13 @@
 <button id="cat-info-open" type="button">INFO</button>
 </nav>
 <div class="cat-home-scene">
-<img class="cat-home-outline" src="assets/home-cat-outline-soft.png" width="1254" height="1254" alt="A softly drawn cat-shaped bag" fetchpriority="high" draggable="false">
 <section class="home-photo-area cat-mouth-photo" aria-label="Homepage photo">
 <div id="home-photo-grid"></div>
 <button id="home-photos-open" type="button" hidden>UPLOAD PHOTO</button>
 <p id="home-photo-load-status" role="status"></p>
 </section>
 </div>
-<div id="decoration-layer" aria-hidden="true"></div>
+<div id="decoration-layer"></div>
 </main>
 <button id="decor-open" type="button" hidden>Edit decorations</button>
 <section id="decor-tools" aria-label="Edit decorations" hidden>
@@ -75,7 +79,13 @@
 const key='home-decoration-layout',api=window.SUY_ADMIN;
 const byId=id=>document.getElementById(id);
 const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),list=byId('decor-list'),size=byId('decor-size'),feedback=byId('decor-feedback');
+const nav=document.querySelector('.cat-face-navigation');
+const navIds=['link-cat','link-message','link-work','link-info'];
+const links=new Map([...nav.children].map((link,i)=>[navIds[i],link]));
 const pieces=[
+ ['carrier','Cat carrier',.5,.5,76,false,1254,1254],
+ ['link-cat','MY CAT',.26,.055,10,true,100,34],['link-message','MESSAGE',.43,.055,12,true,100,34],
+ ['link-work','WORK',.61,.055,8,true,100,34],['link-info','INFO',.76,.055,8,true,100,34],
  ['ring','Plush ring',.11,.24,13,true,480,372],['house','Cat house',.16,.6,17,false,480,394],
  ['apple','Apple',.88,.25,11,false,426,404],['mouse','Mouse',.86,.79,14,true,480,165],
  ['tiger','Tiger suit',.78,.64,14,false,480,404],['bed','Scratching bed',.27,.83,15,false,480,385],
@@ -89,21 +99,21 @@ function layout(data){
  const result={};
  for(const [id,,x,y,w,show] of pieces){
  const p=data?.[id]||{},num=(v,d,lo,hi)=>Number.isFinite(v)?clamp(v,lo,hi):d;
- result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,45),show:typeof p.show==='boolean'?p.show:show}
+ result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,id==="carrier"?100:45),show:typeof p.show==='boolean'?p.show:show}
  }return result
 }
 function paint(){
  const state=draft||saved,W=layer.clientWidth,H=layer.clientHeight;
  for(const [id,,,,,,iw,ih] of pieces){
  const el=nodes.get(id),p=state[id];if(!el||!p)continue;
- const w=Math.min(W,H)*p.w/100,h=w*ih/iw;
+ const unit=links.has(id)?Math.max(460,Math.min(W,H)):Math.min(W,H);const w=unit*p.w/100,h=w*ih/iw;if(links.has(id))el.style.fontSize=(w/(id==='link-message'?6:4.6))+'px';
  Object.assign(el.style,{width:w+'px',height:h+'px',left:(W-w)*p.x+'px',top:(H-h)*p.y+'px'});
  el.hidden=!p.show;
  const selected=!!draft&&selectedId===id;
  el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
  }
  layer.classList.toggle('editing',!!draft&&!busy);
- if(draft){size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show}}
+ if(draft){size.max=selectedId==='carrier'?100:45;size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show}}
  panel.hidden=!draft||collapsed;open.hidden=!admin||!!draft&&!collapsed;open.disabled=!ready;
  for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy
 }
@@ -111,16 +121,20 @@ function cancel(){drag=null;draft=null;feedback.textContent='';paint()}
 document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!admin)cancel();else paint()});
 try{
  const [art]=await Promise.all([fetch('assets/home-decoration-art.json').then(r=>{if(!r.ok)throw Error('Artwork unavailable');return r.json()}),window.SUY_SITE_READY]);
+ art.carrier='assets/home-cat-outline-soft.png';
+ const data=await api.loadContent(key);
+ const navHost=document.createElement('nav');navHost.className='home-nav-items';navHost.setAttribute('aria-label','Main navigation');layer.append(navHost);
  for(const [id,name] of pieces){
  const row=document.createElement('div'),button=document.createElement('button'),icon=new Image(),check=document.createElement('input');
- row.className='decor-row';button.type='button';icon.src=art[id];icon.alt='';button.append(icon,name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
+ row.className='decor-row';button.type='button';if(art[id]){icon.src=art[id];icon.alt='';button.append(icon)}button.append(name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
  button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);list.append(row);rows.set(id,{button,check});
  const el=document.createElement('div'),img=new Image(),handle=document.createElement('span');
- el.className='home-ornament';el.dataset.piece=id;img.src=art[id];img.alt='';img.draggable=false;handle.className='resize-ornament';handle.hidden=true;
- el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el)
+ el.className='home-ornament';el.dataset.piece=id;if(art[id])img.src=art[id];img.alt='';img.draggable=false;handle.className='resize-ornament';handle.hidden=true;
+ el.hidden=true;const link=links.get(id);if(link)el.classList.add('nav-item');el.append(link||img,handle);nodes.set(id,el);(link?navHost:layer).append(el)
  }
- const data=await api.loadContent(key);saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
+ nav.remove();saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;console.warn(e);return}
+layer.addEventListener('click',e=>{if(draft&&e.target.closest('.nav-item')){e.preventDefault();e.stopImmediatePropagation()}},true);
 new ResizeObserver(paint).observe(layer);
 open.onclick=()=>{if(!admin)return;collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
@@ -134,7 +148,7 @@ layer.onpointerdown=e=>{
 layer.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.pointer||!draft)return;
  const p=draft[drag.id],el=nodes.get(drag.id),W=layer.clientWidth,H=layer.clientHeight,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(drag.resize){p.w=clamp(drag.w+dx*100/Math.min(W,H),4,45);paint()}
+ if(drag.resize){p.w=clamp(drag.w+dx*100/(links.has(drag.id)?Math.max(460,Math.min(W,H)):Math.min(W,H)),4,drag.id==='carrier'?100:45);paint()}
  p.x=clamp((drag.left+(drag.resize?0:dx))/Math.max(1,W-el.offsetWidth),0,1);
  p.y=clamp((drag.top+(drag.resize?0:dy))/Math.max(1,H-el.offsetHeight),0,1);paint()
 };
