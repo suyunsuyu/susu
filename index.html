@@ -23,6 +23,17 @@
 #decor-tools footer{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
 #decor-tools button{border:1px solid #ccc;background:white;padding:3px 9px}
 #decor-feedback:empty{display:none}
+#decor-open{bottom:50%;right:0;transform:translateY(50%);padding:12px}
+#decor-tools{top:0;right:0;bottom:0;width:min(244px,80vw);display:flex;flex-direction:column;padding:16px;gap:12px;border-width:0 0 0 1px;overflow:auto}
+#decor-tools header{display:flex;align-items:center;justify-content:space-between}
+#decor-tools header strong{font:normal 18px Georgia,serif}
+#decor-list{flex:1;min-height:70px;overflow-y:auto}
+.decor-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid #eee;padding:3px 4px}
+#decor-list .decor-row button{flex:1;display:flex;align-items:center;text-align:left;gap:10px;border:0;background:transparent;padding:6px 2px}
+.decor-row img{width:32px;height:30px;object-fit:contain}
+.decor-row:has([aria-pressed=true]){background:#f1f1ef}
+#decor-list input{accent-color:#50504e}
+#decor-tools footer{margin-bottom:env(safe-area-inset-bottom)}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
@@ -44,8 +55,8 @@
 </main>
 <button id="decor-open" type="button" hidden>Edit decorations</button>
 <section id="decor-tools" aria-label="Edit decorations" hidden>
-<label>Decoration <select id="decor-choice"></select></label>
-<label>Show on homepage <input type="checkbox" id="decor-visible"></label>
+<header><strong>Decorations</strong><button id="decor-fold" type="button" aria-label="Collapse decorations">›</button></header>
+<div id="decor-list" role="group" aria-label="Decorations"></div>
 <label>Size <input type="range" id="decor-size" min="4" max="45" step=".5"></label>
 <footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
 <div id="decor-feedback" role="status"></div></section>
@@ -63,7 +74,7 @@
 <script>(async()=>{
 const key='home-decoration-layout',api=window.SUY_ADMIN;
 const byId=id=>document.getElementById(id);
-const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),choice=byId('decor-choice'),visible=byId('decor-visible'),size=byId('decor-size'),feedback=byId('decor-feedback');
+const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),list=byId('decor-list'),size=byId('decor-size'),feedback=byId('decor-feedback');
 const pieces=[
  ['ring','Plush ring',.11,.24,13,true,480,372],['house','Cat house',.16,.6,17,false,480,394],
  ['apple','Apple',.88,.25,11,false,426,404],['mouse','Mouse',.86,.79,14,true,480,165],
@@ -73,7 +84,7 @@ const pieces=[
 ];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let saved={},draft=null,revision='',busy=false,admin=false,ready=false,drag=null;
-const nodes=new Map();
+const nodes=new Map(),rows=new Map();let selectedId='ring',collapsed=false;
 function layout(data){
  const result={};
  for(const [id,,x,y,w,show] of pieces){
@@ -88,12 +99,12 @@ function paint(){
  const w=Math.min(W,H)*p.w/100,h=w*ih/iw;
  Object.assign(el.style,{width:w+'px',height:h+'px',left:(W-w)*p.x+'px',top:(H-h)*p.y+'px'});
  el.hidden=!p.show;
- const selected=!!draft&&choice.value===id;
+ const selected=!!draft&&selectedId===id;
  el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
  }
  layer.classList.toggle('editing',!!draft&&!busy);
- if(draft){const p=draft[choice.value];visible.checked=p.show;size.value=p.w}
- panel.hidden=!draft;open.hidden=!admin||!!draft;open.disabled=!ready;
+ if(draft){size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show}}
+ panel.hidden=!draft||collapsed;open.hidden=!admin||!!draft&&!collapsed;open.disabled=!ready;
  for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy
 }
 function cancel(){drag=null;draft=null;feedback.textContent='';paint()}
@@ -101,19 +112,22 @@ document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!ad
 try{
  const [art]=await Promise.all([fetch('assets/home-decoration-art.json').then(r=>{if(!r.ok)throw Error('Artwork unavailable');return r.json()}),window.SUY_SITE_READY]);
  for(const [id,name] of pieces){
- choice.add(new Option(name,id));const el=document.createElement('div'),img=new Image(),handle=document.createElement('span');
+ const row=document.createElement('div'),button=document.createElement('button'),icon=new Image(),check=document.createElement('input');
+ row.className='decor-row';button.type='button';icon.src=art[id];icon.alt='';button.append(icon,name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
+ button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);list.append(row);rows.set(id,{button,check});
+ const el=document.createElement('div'),img=new Image(),handle=document.createElement('span');
  el.className='home-ornament';el.dataset.piece=id;img.src=art[id];img.alt='';img.draggable=false;handle.className='resize-ornament';handle.hidden=true;
  el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el)
  }
  const data=await api.loadContent(key);saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;console.warn(e);return}
 new ResizeObserver(paint).observe(layer);
-open.onclick=()=>{if(!admin)return;draft=structuredClone(saved);feedback.textContent='';paint()};
-choice.onchange=paint;visible.onchange=()=>{draft[choice.value].show=visible.checked;paint()};
-size.oninput=()=>{draft[choice.value].w=Number(size.value);paint()};
+open.onclick=()=>{if(!admin)return;collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
+byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
+size.oninput=()=>{draft[selectedId].w=Number(size.value);paint()};
 layer.onpointerdown=e=>{
  const el=e.target.closest('.home-ornament');if(!el||!draft||busy||drag||e.button!==0)return;
- const id=choice.value=el.dataset.piece;paint();
+ const id=selectedId=el.dataset.piece;paint();
  drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,left:parseFloat(el.style.left),top:parseFloat(el.style.top),w:draft[id].w,resize:e.target.classList.contains('resize-ornament')};
  el.setPointerCapture(e.pointerId);e.preventDefault()
 };
