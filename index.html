@@ -9,7 +9,21 @@
 <link rel="stylesheet" href="fonts.css?v=20261006-chisuga">
 <link rel="stylesheet" href="home-photo-grid.css?v=6-size">
 <link rel="stylesheet" href="home-cat-face.css?v=4-top-navigation">
-</head>
+<style>
+#decoration-layer{position:absolute;inset:0;pointer-events:none;z-index:1;container-type:size}
+.home-ornament{position:absolute;display:block;line-height:0;user-select:none}
+.home-ornament img{display:block;width:100%;height:100%;pointer-events:none}
+#decoration-layer.editing .home-ornament{pointer-events:auto;touch-action:none;cursor:move}
+.home-ornament.selected{outline:1px dashed #808080}
+.resize-ornament{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border:1px solid #777;background:white;cursor:nwse-resize;touch-action:none}
+#decor-open,#decor-tools{position:fixed;z-index:6;right:14px;bottom:14px;border:1px solid #ddd;background:white;color:#494949;padding:7px 10px;font:12px/1.45 Arial,sans-serif}
+#decor-tools{width:min(260px,calc(100vw - 28px));box-shadow:0 3px 15px #0001}
+#decor-tools select{max-width:100%;padding:4px}
+#decor-tools label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+#decor-tools footer{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+#decor-tools button{border:1px solid #ccc;background:white;padding:3px 9px}
+#decor-feedback:empty{display:none}
+</style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
 <nav class="cat-face-navigation" aria-label="Main navigation">
@@ -26,7 +40,15 @@
 <p id="home-photo-load-status" role="status"></p>
 </section>
 </div>
+<div id="decoration-layer" aria-hidden="true"></div>
 </main>
+<button id="decor-open" type="button" hidden>Edit decorations</button>
+<section id="decor-tools" aria-label="Edit decorations" hidden>
+<label>Decoration <select id="decor-choice"></select></label>
+<label>Show on homepage <input type="checkbox" id="decor-visible"></label>
+<label>Size <input type="range" id="decor-size" min="4" max="45" step=".5"></label>
+<footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
+<div id="decor-feedback" role="status"></div></section>
 <dialog id="cat-home-info" aria-labelledby="cat-home-info-title">
 <header><h1 id="cat-home-info-title">INFO</h1><button id="cat-info-close" type="button" aria-label="Close information">×</button></header>
 <p>Lee Su-yoon</p>
@@ -38,5 +60,81 @@
 <script src="supabase-site.js?v=20261002-font3"></script>
 <script src="home-cat-photo.js?v=3-horizontal"></script>
 <script src="home-cat-face.js?v=3-static"></script>
-</body>
+<script>(async()=>{
+const key='home-decoration-layout',api=window.SUY_ADMIN;
+const byId=id=>document.getElementById(id);
+const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),choice=byId('decor-choice'),visible=byId('decor-visible'),size=byId('decor-size'),feedback=byId('decor-feedback');
+const pieces=[
+ ['ring','Plush ring',.11,.24,13,true,480,372],['house','Cat house',.16,.6,17,false,480,394],
+ ['apple','Apple',.88,.25,11,false,426,404],['mouse','Mouse',.86,.79,14,true,480,165],
+ ['tiger','Tiger suit',.78,.64,14,false,480,404],['bed','Scratching bed',.27,.83,15,false,480,385],
+ ['dragonfly','Dragonfly',.85,.19,12,true,480,426],['caterpillar','Caterpillar',.9,.5,11,false,207,480],
+ ['fish','Fish',.12,.79,16,false,480,184],['spring','Spring toy',.12,.39,10,false,262,417]
+];
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+let saved={},draft=null,revision='',busy=false,admin=false,ready=false,drag=null;
+const nodes=new Map();
+function layout(data){
+ const result={};
+ for(const [id,,x,y,w,show] of pieces){
+ const p=data?.[id]||{},num=(v,d,lo,hi)=>Number.isFinite(v)?clamp(v,lo,hi):d;
+ result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,45),show:typeof p.show==='boolean'?p.show:show}
+ }return result
+}
+function paint(){
+ const state=draft||saved,W=layer.clientWidth,H=layer.clientHeight;
+ for(const [id,,,,,,iw,ih] of pieces){
+ const el=nodes.get(id),p=state[id];if(!el||!p)continue;
+ const w=Math.min(W,H)*p.w/100,h=w*ih/iw;
+ Object.assign(el.style,{width:w+'px',height:h+'px',left:(W-w)*p.x+'px',top:(H-h)*p.y+'px'});
+ el.hidden=!p.show;
+ const selected=!!draft&&choice.value===id;
+ el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
+ }
+ layer.classList.toggle('editing',!!draft&&!busy);
+ if(draft){const p=draft[choice.value];visible.checked=p.show;size.value=p.w}
+ panel.hidden=!draft;open.hidden=!admin||!!draft;open.disabled=!ready;
+ for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy
+}
+function cancel(){drag=null;draft=null;feedback.textContent='';paint()}
+document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!admin)cancel();else paint()});
+try{
+ const [art]=await Promise.all([fetch('assets/home-decoration-art.json').then(r=>{if(!r.ok)throw Error('Artwork unavailable');return r.json()}),window.SUY_SITE_READY]);
+ for(const [id,name] of pieces){
+ choice.add(new Option(name,id));const el=document.createElement('div'),img=new Image(),handle=document.createElement('span');
+ el.className='home-ornament';el.dataset.piece=id;img.src=art[id];img.alt='';img.draggable=false;handle.className='resize-ornament';handle.hidden=true;
+ el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el)
+ }
+ const data=await api.loadContent(key);saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
+}catch(e){open.title=e.message;console.warn(e);return}
+new ResizeObserver(paint).observe(layer);
+open.onclick=()=>{if(!admin)return;draft=structuredClone(saved);feedback.textContent='';paint()};
+choice.onchange=paint;visible.onchange=()=>{draft[choice.value].show=visible.checked;paint()};
+size.oninput=()=>{draft[choice.value].w=Number(size.value);paint()};
+layer.onpointerdown=e=>{
+ const el=e.target.closest('.home-ornament');if(!el||!draft||busy||drag||e.button!==0)return;
+ const id=choice.value=el.dataset.piece;paint();
+ drag={pointer:e.pointerId,id,x:e.clientX,y:e.clientY,left:parseFloat(el.style.left),top:parseFloat(el.style.top),w:draft[id].w,resize:e.target.classList.contains('resize-ornament')};
+ el.setPointerCapture(e.pointerId);e.preventDefault()
+};
+layer.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.pointer||!draft)return;
+ const p=draft[drag.id],el=nodes.get(drag.id),W=layer.clientWidth,H=layer.clientHeight,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(drag.resize){p.w=clamp(drag.w+dx*100/Math.min(W,H),4,45);paint()}
+ p.x=clamp((drag.left+(drag.resize?0:dx))/Math.max(1,W-el.offsetWidth),0,1);
+ p.y=clamp((drag.top+(drag.resize?0:dy))/Math.max(1,H-el.offsetHeight),0,1);paint()
+};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])layer.addEventListener(event,e=>{if(drag?.pointer===e.pointerId)drag=null});
+byId('decor-cancel').onclick=cancel;
+byId('decor-save').onclick=async()=>{
+ if(!draft||busy)return;busy=true;paint();feedback.textContent='Saving…';
+ try{
+ if(!await api.isAdmin())throw Error('Admin login required.');
+ const latest=await api.loadContent(key);
+ if((latest?.revision||'')!==revision)throw Error('Layout changed in another tab. Reload before saving.');
+ const updated={revision:crypto.randomUUID(),items:structuredClone(draft)};await api.saveContent(key,updated);
+ saved=updated.items;revision=updated.revision;cancel()
+ }catch(e){feedback.textContent=e.message}finally{busy=false;paint()}
+}
+})();</script></body>
 </html>
