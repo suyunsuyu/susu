@@ -12,7 +12,7 @@
 <style>
 #decoration-layer{position:absolute;inset:0;pointer-events:none;z-index:1;container-type:size}
 .home-ornament{position:absolute;display:block;line-height:0;user-select:none}
-.home-ornament img{display:block;width:100%;height:100%;pointer-events:none}
+.home-ornament svg{display:block;width:100%;height:100%;pointer-events:none}
 #decoration-layer.editing .home-ornament{pointer-events:auto;touch-action:none;cursor:move}
 .home-ornament.selected{outline:1px dashed #808080}
 .resize-ornament{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border:1px solid #777;background:white;cursor:nwse-resize;touch-action:none}
@@ -30,12 +30,12 @@
 #decor-list{flex:1;min-height:70px;overflow-y:auto}
 .decor-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid #eee;padding:3px 4px}
 #decor-list .decor-row button{flex:1;display:flex;align-items:center;text-align:left;gap:10px;border:0;background:transparent;padding:6px 2px}
-.decor-row img{width:32px;height:30px;object-fit:contain}
+.decor-row svg{width:32px;height:30px;object-fit:contain}
 .decor-row:has([aria-pressed=true]){background:#f1f1ef}
 #decor-list input{accent-color:#50504e}
 #decor-tools footer{margin-bottom:env(safe-area-inset-bottom)}
 .cat-face-navigation{position:fixed}
-.decor-row img,.home-ornament img{filter:grayscale(1) contrast(.87);opacity:.94}
+.ornament-line{fill:none;stroke:#999;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #decor-angle{width:95px}
 #angle-value{min-width:32px;text-align:right}
 .home-ornament[data-piece="carrier"]{z-index:-1}
@@ -123,15 +123,20 @@ function cancel(){drag=null;draft=null;feedback.textContent='';paint()}
 document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!admin)cancel();else paint()});
 try{
  const readArt=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Artwork unavailable');return r.json()};
- const [art,newArt]=await Promise.all([readArt('assets/home-decoration-art.json'),readArt('assets/home-toy-line-art.json'),window.SUY_SITE_READY]);Object.assign(art,newArt);
- art.carrier='assets/home-cat-outline-soft.png';
+ const [art]=await Promise.all([readArt('assets/home-line-paths.json'),window.SUY_SITE_READY]);
+ function drawing(id){
+ const [width,height,data]=art[id],ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','-1 -1 '+(width+2)+' '+(height+2));svg.setAttribute('aria-hidden','true');
+ path.setAttribute('class','ornament-line');path.setAttribute('d',data);svg.append(path);return svg
+ }
  const data=await api.loadContent(key);
  for(const [id,name] of pieces){
- const row=document.createElement('div'),button=document.createElement('button'),icon=new Image(),check=document.createElement('input');
- row.className='decor-row';button.type='button';if(art[id]){icon.src=art[id];icon.alt='';button.append(icon)}button.append(name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
+ const row=document.createElement('div'),button=document.createElement('button'),check=document.createElement('input');
+ row.className='decor-row';button.type='button';button.append(drawing(id),name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
  button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);list.append(row);rows.set(id,{button,check});
- const el=document.createElement('div'),img=new Image(),handle=document.createElement('span');
- el.className='home-ornament';el.dataset.piece=id;if(art[id])img.src=art[id];img.alt='';img.draggable=false;handle.className='resize-ornament';handle.hidden=true;
+ const el=document.createElement('div'),img=drawing(id),handle=document.createElement('span');
+ el.className='home-ornament';el.dataset.piece=id;handle.className='resize-ornament';handle.hidden=true;
  el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el)
  }
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
