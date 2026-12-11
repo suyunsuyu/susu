@@ -68,25 +68,31 @@
 #decor-media-editor .media-admin-slot input{max-width:100%;width:100%;font-size:11px}
 #decor-media-editor .media-admin-slot small{font-size:11px;overflow-wrap:anywhere}
 #decor-media-editor .media-admin-slot button{justify-self:start;font-size:11px}
-#decor-media-dialog{width:min(620px,calc(100vw - 104px),calc(85svh * 1.15));max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;isolation:isolate}
-#decor-media-dialog::backdrop{background:rgba(255,255,255,.48);backdrop-filter:none}
-#decor-stamp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 5px 13px #00000012)}
-#decor-stamp-inner{position:relative;padding:6% 6% 7%;aspect-ratio:600 / 520;display:flex;flex-direction:column;gap:3%;box-sizing:border-box}
-#decor-media-dialog header{margin:0;min-height:24px;flex:none;display:flex;justify-content:space-between;align-items:center}
-#decor-media-title{font:normal clamp(11px,2.3vw,17px)/1.2 'Courier New',monospace;letter-spacing:.035em;color:#747474}
-#decor-media-close{padding:0 2px;font-size:25px;line-height:1;color:#777}
-#decor-media-window{position:relative;min-height:0;flex:1;border:1px solid #8d8d8d;background:#fff;display:grid;place-items:center;overflow:hidden}
+/* A small floating memory, anchored to the clicked drawing. */
+#decor-media-dialog{position:fixed;inset:auto;margin:0;width:var(--memory-w,300px);max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;isolation:isolate;z-index:20;color:#777}
+#decor-media-dialog::backdrop{background:transparent;backdrop-filter:none}
+#decor-memory-card{position:relative;background:#fff;border:1px solid #888;padding:8px;display:flex;flex-direction:column;gap:6px;height:var(--memory-h,210px);box-sizing:border-box}
+#decor-media-dialog header{margin:0;min-height:20px;flex:none;display:flex;justify-content:space-between;align-items:center}
+#decor-media-title{font:normal 10px/1.2 'Courier New',monospace;letter-spacing:.04em;color:#777;text-transform:uppercase}
+#decor-media-close{padding:0 2px;font-size:19px;line-height:1;color:#777}
+#decor-media-window{position:relative;min-height:0;flex:1;display:grid;place-items:center;overflow:hidden;background:#fff}
 #decor-media-view{width:100%;height:100%;min-height:0;display:grid;place-items:center}
-#decor-media-view img,#decor-media-view video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
-#decor-media-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:15px;background:#fffffff0;font-size:12px}
-#decor-media-tabs{position:absolute;right:100%;top:19%;display:grid;gap:5px;z-index:1}
-#decor-media-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:42px;height:48px;padding:4px 2px;border:1px solid #aaa;border-right:none;background:#fff;color:#888;font:8px/1 'Courier New',monospace;letter-spacing:.01em}
+#decor-media-view img,#decor-media-view video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;animation:memory-photo-in .55s .12s ease both}
+#decor-media-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;background:#fff;font-size:11px}
+#decor-media-tabs{position:absolute;right:100%;top:25%;display:grid;gap:4px;z-index:1}
+#decor-media-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:34px;height:38px;padding:3px 2px;border:1px solid #aaa;border-right:none;background:#fff;color:#888;font:7px/1 'Courier New',monospace}
 #decor-media-tabs button[aria-pressed=true]{background:#eee;color:#555;border-color:#777}
-#decor-media-tabs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
-#decor-media-dialog[open]{animation:stamp-in .26s ease-out both}
-@keyframes stamp-in{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
-@media(max-width:480px){#decor-media-dialog{width:min(calc(100vw - 64px),calc(85svh * 1.15));margin-left:auto;margin-right:15px}#decor-media-tabs button{width:34px;height:42px;font-size:7px}#decor-media-tabs svg{width:13px;height:13px}}
-@media(prefers-reduced-motion:reduce){#home-camera{transition:none}#decor-media-dialog[open]{animation:none}}
+#decor-media-tabs svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+#decor-thought-tail{position:fixed;inset:0;overflow:visible;width:100%;height:100%;pointer-events:none;z-index:19}
+#decor-thought-tail ellipse{fill:#fff;stroke:#999;stroke-width:1;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+#decor-thought-tail.reveal ellipse{animation:thought-in .26s cubic-bezier(.2,.75,.25,1) both}
+#decor-thought-tail.reveal ellipse:nth-child(2){animation-delay:.13s}
+#decor-thought-tail.reveal ellipse:nth-child(3){animation-delay:.26s}
+#decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs{animation:memory-in .48s .39s ease both}
+@keyframes thought-in{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
+@keyframes memory-in{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes memory-photo-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#decor-thought-tail.reveal ellipse,#decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs,#decor-media-view img,#decor-media-view video{animation:none;opacity:1;transform:none}}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
@@ -119,9 +125,9 @@
 </section>
 <footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
 <div id="decor-feedback" role="status"></div></section>
+<svg id="decor-thought-tail" aria-hidden="true" hidden><ellipse/><ellipse/><ellipse/></svg>
 <dialog id="decor-media-dialog" aria-labelledby="decor-media-title">
-<svg id="decor-stamp" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true"><path d="M 10 2 H 18 A 12 12 0 0 0 42 2 H 58 A 12 12 0 0 0 82 2 H 98 A 12 12 0 0 0 122 2 H 138 A 12 12 0 0 0 162 2 H 178 A 12 12 0 0 0 202 2 H 218 A 12 12 0 0 0 242 2 H 258 A 12 12 0 0 0 282 2 H 298 A 12 12 0 0 0 322 2 H 338 A 12 12 0 0 0 362 2 H 378 A 12 12 0 0 0 402 2 H 418 A 12 12 0 0 0 442 2 H 458 A 12 12 0 0 0 482 2 H 498 A 12 12 0 0 0 522 2 H 538 A 12 12 0 0 0 562 2 H 590 L 598 10 V 18 A 12 12 0 0 0 598 42 V 58 A 12 12 0 0 0 598 82 V 98 A 12 12 0 0 0 598 122 V 138 A 12 12 0 0 0 598 162 V 178 A 12 12 0 0 0 598 202 V 218 A 12 12 0 0 0 598 242 V 258 A 12 12 0 0 0 598 282 V 298 A 12 12 0 0 0 598 322 V 338 A 12 12 0 0 0 598 362 V 378 A 12 12 0 0 0 598 402 V 418 A 12 12 0 0 0 598 442 V 458 A 12 12 0 0 0 598 482 V 510 L 590 518 H 582 A 12 12 0 0 0 558 518 H 542 A 12 12 0 0 0 518 518 H 502 A 12 12 0 0 0 478 518 H 462 A 12 12 0 0 0 438 518 H 422 A 12 12 0 0 0 398 518 H 382 A 12 12 0 0 0 358 518 H 342 A 12 12 0 0 0 318 518 H 302 A 12 12 0 0 0 278 518 H 262 A 12 12 0 0 0 238 518 H 222 A 12 12 0 0 0 198 518 H 182 A 12 12 0 0 0 158 518 H 142 A 12 12 0 0 0 118 518 H 102 A 12 12 0 0 0 78 518 H 62 A 12 12 0 0 0 38 518 H 10 L 2 510 V 502 A 12 12 0 0 0 2 478 V 462 A 12 12 0 0 0 2 438 V 422 A 12 12 0 0 0 2 398 V 382 A 12 12 0 0 0 2 358 V 342 A 12 12 0 0 0 2 318 V 302 A 12 12 0 0 0 2 278 V 262 A 12 12 0 0 0 2 238 V 222 A 12 12 0 0 0 2 198 V 182 A 12 12 0 0 0 2 158 V 142 A 12 12 0 0 0 2 118 V 102 A 12 12 0 0 0 2 78 V 62 A 12 12 0 0 0 2 38 V 10 Z" fill="#fff" stroke="#888" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-<div id="decor-stamp-inner">
+<div id="decor-memory-card">
 <header><h2 id="decor-media-title"></h2><button id="decor-media-close" type="button" aria-label="Close media">×</button></header>
 <div id="decor-media-window"><div id="decor-media-view"></div><p id="decor-media-error" role="status" hidden></p></div>
 </div>
@@ -149,7 +155,8 @@ const angle=byId('decor-angle'),angleValue=byId('angle-value');
 const mediaPreview=byId('decor-media-preview'),mediaTypes=['image','video'];
 const mediaInputs=Object.fromEntries(mediaTypes.map(type=>[type,{file:byId('decor-'+type+'-file'),status:byId('decor-'+type+'-status'),remove:byId('decor-'+type+'-remove')}]));
 const camera=byId('home-camera'),mediaTabs=byId('decor-media-tabs');
-let cameraBusy=false,viewer=null;
+let cameraBusy=false,viewer=null,activeMemory=null;
+const thoughtTail=byId('decor-thought-tail');
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
 const stagedMedia=new Map();let previewUrl='';
 function cleanMedia(value){
@@ -187,32 +194,91 @@ function renderViewer(type){
  if(type==='video'){element.controls=true;element.playsInline=true;element.preload='metadata'}else element.alt=viewer.name;
  mediaView.append(element);element.src=file?previewUrl:media.url;
 }
+function positionMemory(){
+ if(!viewer)return;
+ const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ const pad=14,tabSpace=mediaTabs.hidden?0:35;
+ const w=Math.max(130,Math.min(300,vw-pad*2-tabSpace,Math.round(vw*.43)));
+ const h=Math.max(100,Math.min(220,Math.round(w*.72),vh-pad*2));
+ const leftMin=pad+tabSpace,rightMax=vw-pad-w;
+ let x,y;
+ if(!activeMemory){
+  x=(vw-w+tabSpace)/2;y=(vh-h)/2;thoughtTail.hidden=true;
+ }else{
+  const target=nodes.get(activeMemory);
+  if(!target||target.hidden){mediaDialog.close();return}
+  const r=target.firstElementChild.getBoundingClientRect();
+  const cx=clamp(r.left+r.width/2,pad,vw-pad),cy=clamp(r.top+r.height/2,pad,vh-pad);
+  // Try the reference's upper-left placement first, then choose a position
+  // that stays visible and overlaps the selected drawing as little as possible.
+  const gap=66;
+  const candidates=[
+   [r.left-w*.8,r.top-h-gap,'above'],
+   [r.right-w*.2,r.top-h-gap,'above'],
+   [r.left-w-gap,cy-h*.5,'left'],
+   [r.right+gap,cy-h*.5,'right'],
+   [r.left-w*.8,r.bottom+gap,'below'],
+   [r.right-w*.2,r.bottom+gap,'below']
+  ];
+  function overlap(a,b){return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))}
+  let best=null;
+  for(let i=0;i<candidates.length;i++){
+   const [rawX,rawY,side]=candidates[i],px=clamp(rawX,leftMin,rightMax),py=clamp(rawY,pad,vh-pad-h);
+   const box={left:px-tabSpace,right:px+w,top:py,bottom:py+h};
+   const collision=overlap(box,r),distance=Math.abs(px-rawX)+Math.abs(py-rawY);
+   const score=collision*10+distance+i*14;
+   if(!best||score<best.score)best={x:px,y:py,side,score}
+  }
+  x=best.x;y=best.y;
+  const bx=x+w/2,by=y+h/2;
+  // Intersect the center-to-center ray with each bounding box to anchor the
+  // small circle at the drawing and the largest circle at the memory card.
+  function boundary(mx,my,tx,ty,halfW,halfH){
+   const dx=tx-mx,dy=ty-my,scale=1/Math.max(Math.abs(dx)/Math.max(1,halfW),Math.abs(dy)/Math.max(1,halfH),.0001);
+   return [mx+dx*Math.min(1,scale),my+dy*Math.min(1,scale)]
+  }
+  const start=boundary(cx,cy,bx,by,Math.max(1,r.width/2),Math.max(1,r.height/2));
+  const end=boundary(bx,by,cx,cy,w/2,h/2);
+  const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
+  const scale=Math.min(1,Math.max(.48,length/60));
+  thoughtTail.hidden=length<15||overlap({left:x,right:x+w,top:y,bottom:y+h},r)>0;
+  thoughtTail.setAttribute('viewBox','0 0 '+vw+' '+vh);
+  const fractions=[.16,.44,.77],radii=[3.2,5.6,9.2];
+  [...thoughtTail.children].forEach((ellipse,i)=>{
+   const t=fractions[i],curve=Math.sin(Math.PI*t)*Math.min(7,length*.08),rx=radii[i]*scale;
+   ellipse.setAttribute('cx',start[0]+dx*t+(length?dy/length*curve:0));
+   ellipse.setAttribute('cy',start[1]+dy*t-(length?dx/length*curve:0));
+   ellipse.setAttribute('rx',rx);ellipse.setAttribute('ry',rx*.62);
+  })
+ }
+ mediaDialog.style.setProperty('--memory-w',w+'px');mediaDialog.style.setProperty('--memory-h',h+'px');
+ mediaDialog.style.left=x+'px';mediaDialog.style.top=y+'px';
+}
 function showMedia(id,media,preview=false){
  const name=pieces.find(p=>p[0]===id)?.[1]||'Memory',entries={};
  for(const type of mediaTypes){const file=preview?pendingFor(id,type):null;const item=media?.[type];if(file||item)entries[type]={file,media:item}}
- viewer={name,entries,active:null};byId('decor-media-title').textContent=name;
+ viewer={name,entries,active:null};activeMemory=preview?null:id;byId('decor-media-title').textContent=name;
  mediaTabs.hidden=Object.keys(entries).length<2;
- renderViewer(entries.image?'image':entries.video?'video':null);
- if(!mediaDialog.open)mediaDialog.showModal();
+ mediaDialog.classList.remove('reveal');thoughtTail.classList.remove('reveal');
+ positionMemory();renderViewer(entries.image?'image':entries.video?'video':null);
+ if(!mediaDialog.open)mediaDialog.show();
+ void mediaDialog.offsetWidth;
+ mediaDialog.classList.add('reveal');thoughtTail.classList.add('reveal');
 }
 function resetCamera(){camera.classList.remove('focusing');camera.style.transform='';cameraBusy=false}
-async function focusMemory(id){
- if(cameraBusy||mediaDialog.open||draft)return;
+function focusMemory(id){
+ if(draft)return;
+ if(mediaDialog.open&&activeMemory===id){mediaDialog.close();return}
  const target=nodes.get(id);if(!target||target.hidden)return;
- cameraBusy=true;
- const scene=camera.getBoundingClientRect(),rect=target.firstElementChild.getBoundingClientRect();
- const cx=rect.left-scene.left+rect.width/2,cy=rect.top-scene.top+rect.height/2;
- const zoom=Math.min(3.8,Math.max(1.15,Math.min(scene.width*.56/Math.max(1,rect.width),scene.height*.65/Math.max(1,rect.height))));
- const dx=scene.width/2-cx*zoom,dy=scene.height/2-cy*zoom;
- camera.classList.add('focusing');camera.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,660));
- if(draft){resetCamera();return}
- try{showMedia(id,saved[id].media)}catch(error){resetCamera();console.warn(error)}
+ resetCamera();showMedia(id,saved[id].media);
 }
 for(const b of mediaTabs.querySelectorAll('button'))b.onclick=()=>{if(viewer?.entries[b.dataset.type]&&viewer.active!==b.dataset.type)renderViewer(b.dataset.type)};
 byId('decor-media-close').onclick=()=>mediaDialog.close();
-mediaDialog.addEventListener('click',e=>{if(e.target===mediaDialog){const r=mediaDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)mediaDialog.close()}});
-mediaDialog.addEventListener('close',()=>{clearMediaView();viewer=null;resetCamera()});
+document.addEventListener('click',e=>{if(mediaDialog.open&&!mediaDialog.contains(e.target)&&!e.target.closest('.home-ornament')&&!e.target.closest('#decor-media-preview'))mediaDialog.close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mediaDialog.open){e.preventDefault();mediaDialog.close()}});
+window.addEventListener('resize',()=>{if(mediaDialog.open)positionMemory()});
+window.addEventListener('scroll',()=>{if(mediaDialog.open)positionMemory()},{passive:true});
+mediaDialog.addEventListener('close',()=>{if(mediaDialog.open)return;clearMediaView();viewer=null;activeMemory=null;thoughtTail.hidden=true;thoughtTail.classList.remove('reveal');mediaDialog.classList.remove('reveal');resetCamera()});
 const pieces=[
  ['carrier','Cat carrier',.5,.5,76,false,1254,1254],
  ['tower','Cat tower',.15,.45,30,false,311,600],['mat','Star mat',.68,.76,20,false,520,319],
@@ -282,7 +348,7 @@ try{
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;console.warn(e);return}
 new ResizeObserver(paint).observe(layer);
-open.onclick=()=>{if(!admin||cameraBusy)return;collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
+open.onclick=()=>{if(!admin||cameraBusy)return;if(mediaDialog.open)mediaDialog.close();collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
 angle.oninput=()=>{draft[selectedId].angle=Number(angle.value);paint()};
 size.oninput=()=>{draft[selectedId].w=Number(size.value);paint()};
