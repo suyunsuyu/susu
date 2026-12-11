@@ -44,7 +44,27 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{visibility:visible;opacity:1;pointer-events:auto}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font-family:inherit}
 .cat-photo-page #cat-home-info{position:fixed;margin:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
-@media(max-width:600px){main.cat-picture-show{padding-top:90px}}
+/* Keep the actual film frame centered, independent of the navigation,
+   thumbnails, edit button and playback controls. */
+html:root{color-scheme:light;background:#fff}
+body.cat-photo-page{margin:0;min-width:280px;min-height:100svh;background:#fff}
+.cat-photo-page .cat-face-navigation{font:clamp(10px,1.1vw,13px)/2.1 'Courier New',monospace;letter-spacing:.045em;gap:clamp(10px,3vw,30px);padding:clamp(12px,2.2svh,24px) 12px;min-height:0}
+.cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font:inherit;letter-spacing:inherit;font-weight:400}
+body.cat-photo-page main.cat-picture-show{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;max-width:none;height:100svh;min-height:0;margin:0;padding:0!important}
+main.cat-picture-show .cat-photo-area{
+ --rail:clamp(28px,6vw,74px);--rail-gap:clamp(6px,2vw,24px);
+ --frame-width:min(860px,calc(100vw - 2 * var(--rail) - 2 * var(--rail-gap) - 24px),max(72px,calc((100svh - 152px) * 1.43618)));
+ display:grid;grid-template-columns:var(--rail) var(--frame-width) var(--rail);grid-template-rows:auto;column-gap:var(--rail-gap);row-gap:0;align-items:center;justify-content:center;
+ position:relative;width:max-content;max-width:100%;min-height:0;margin:0;padding:0;
+}
+.cat-picture-show .cat-photo-area>.film-reel{grid-column:2;grid-row:1;width:100%;height:auto;aspect-ratio:2048/1426;box-sizing:border-box;margin:0}
+.cat-picture-show #corridor-thumbnails{grid-column:1;grid-row:1;align-self:stretch;min-height:0;height:0;min-height:100%;margin:0;padding:0;gap:clamp(4px,1vw,10px)}
+.cat-picture-show #corridor-thumbnails button{width:100%;height:auto;aspect-ratio:4/3;flex:none}
+.cat-picture-show .corridor-heading{position:absolute;right:calc(var(--rail) + var(--rail-gap));bottom:calc(100% + 8px);margin:0;padding:0;min-height:0}
+.cat-picture-show .corridor-controls{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;margin:0}
+.cat-picture-show #cat-photo-load-status{position:absolute;top:calc(100% + 46px);left:50%;transform:translateX(-50%);width:min(320px,100%);text-align:center;margin:0}
+.cat-picture-show #cat-photo-load-status:empty{display:none}
+@media(max-width:600px){.cat-photo-page .cat-face-navigation{padding-inline:8px}.cat-picture-show .corridor-controls{top:calc(100% + 8px)}}
 </style></head>
 <body class="cat-photo-page">
 
@@ -62,7 +82,7 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 <div id="cat-photo-grid" class="corridor-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photo slides"></div>
 <div class="film-perforations" aria-hidden="true"></div>
 </div>
-<div class="corridor-controls"><button id="corridor-play" type="button" aria-label="Pause slideshow" aria-pressed="true" data-playing="true"><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button></div>
+<div class="corridor-controls"><button id="corridor-play" type="button" aria-label="Play slideshow" aria-pressed="false" data-playing="false"><svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></button></div>
 <div id="corridor-thumbnails" class="corridor-thumbnails" aria-label="Choose a photo"></div>
 <p id="cat-photo-load-status" role="status"></p>
 </section>
@@ -78,7 +98,7 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 <script src="supabase-site.js?v=20261002-font3"></script>
 <script>(()=>{
 const track=document.querySelector('#cat-photo-grid'), play=document.querySelector('#corridor-play'),thumbs=document.querySelector('#corridor-thumbnails');
-let photos=[], wantsPlayback=!matchMedia('(prefers-reduced-motion: reduce)').matches, frameId=null,lastTime=0,offset=0,loopWidth=0,belt=null,drag=null;
+let photos=[], wantsPlayback=false, frameId=null,lastTime=0,offset=0,loopWidth=0,belt=null,drag=null;
 function markThumb(){if(!photos.length||!loopWidth)return;const index=Math.round(offset/(loopWidth/photos.length))%photos.length;for(const [i,b] of [...thumbs.children].entries())b.setAttribute('aria-pressed',String(i===index));}
 function drawBelt(){if(belt&&loopWidth>0){offset=((offset%loopWidth)+loopWidth)%loopWidth;belt.style.transform='translate3d('+(-offset)+'px,0,0)';markThumb();}}
 function updatePlay(){play.disabled=!photos.length;play.dataset.playing=String(wantsPlayback);play.setAttribute('aria-pressed',String(wantsPlayback));play.setAttribute('aria-label',wantsPlayback?'Pause slideshow':'Play slideshow');}
