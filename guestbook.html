@@ -44,12 +44,28 @@ body.guestbook-light .guestbook-intro{margin-bottom:20px}
 .guestbook-light #message-manage[hidden]{display:none!important}
 @media(max-width:760px){body.guestbook-light .guestbook-page{padding-inline:10px}body.guestbook-light .guestbook-intro{margin-bottom:12px}.guestbook-light .guest-experience{gap:16px!important}.guestbook-light .full-scene-drawing{min-height:0!important}.guestbook-light #message-form #message-body{height:80px}.guestbook-light .empty-bowl-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.guestbook-light .rope-toy,.guestbook-light .rope-toy:hover,.guestbook-light .rope-toy.new-toy{animation:none!important}}
+/* Clean page header, safe-area navigation, and a shared responsive rope canvas. */
+body.guestbook-light{overflow-x:hidden}
+body.guestbook-light .guest-home-return{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));bottom:auto;left:auto;z-index:90;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 6px;background:transparent;color:#626262;text-decoration:none;font:400 clamp(10px,1.1vw,13px)/2.1 'Courier New',monospace;letter-spacing:.045em;white-space:nowrap}
+body.guestbook-light .guest-home-return:hover{color:#111}
+body.guestbook-light .guestbook-page{padding:clamp(56px,8vh,88px) clamp(12px,3vw,48px) max(28px,env(safe-area-inset-bottom));max-width:1740px;margin:0 auto}
+body.guestbook-light .guestbook-intro{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 24px;margin-bottom:12px;max-width:100%}
+body.guestbook-light .guestbook-intro p{display:block;max-width:100%;overflow-wrap:anywhere}
+body.guestbook-light .guest-experience{display:flex!important;flex-direction:column;align-items:center;gap:clamp(8px,2vw,22px)!important;width:100%;min-width:0}
+body.guestbook-light .full-scene-drawing{width:100%;max-width:min(1560px,150vh);height:auto;aspect-ratio:855/550;min-height:0!important;flex:none;overflow:visible}
+body.guestbook-light .guest-form-card{width:min(100%,500px);min-width:0;max-width:100%;align-self:center}
+body.guestbook-light .rope-toy:hover,body.guestbook-light .rope-toy:focus{transform:translateX(-50%);outline-offset:2px}
+body.guestbook-light .message-dialog,body.guestbook-light .message-manager-dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+@media(orientation:landscape) and (min-width:720px) and (max-height:850px){
+ body.guestbook-light .guestbook-page{padding-top:54px}
+ body.guestbook-light .guest-experience{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);grid-template-rows:auto auto;column-gap:clamp(16px,3vw,44px)!important;row-gap:6px!important}
+ body.guestbook-light .full-scene-drawing{grid-column:1;grid-row:1;max-width:min(100%,calc((100dvh - 126px) * 1.554545));margin:auto}
+ body.guestbook-light #rope-controls{grid-column:1;grid-row:2;text-align:center}
+ body.guestbook-light .guest-form-card{grid-column:2;grid-row:1 / 3}
+}
+@media(max-width:600px){body.guestbook-light .guest-home-return{right:max(10px,env(safe-area-inset-right))}body.guestbook-light .guestbook-intro{flex-direction:column}body.guestbook-light .full-scene-drawing{max-width:100%}}
 </style></head>
-<body class="guestbook-light"><a class="site-home-link" href="index.html" aria-label="Back to home" title="Back to home"><img src="assets/site-cat.svg?v=20261102" width="30" height="30" alt=""><span>HOME</span></a>
-  <header>
-    <span class="brand" aria-hidden="true"></span>
-    
-  </header>
+<body class="guestbook-light"><a class="guest-home-return" href="index.html" aria-label="Back to home">HOME</a>
 
   <main class="page guestbook-page">
     <div class="guestbook-intro">
@@ -164,11 +180,11 @@ body.guestbook-light .guestbook-intro{margin-bottom:20px}
  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
  function layout(){
   const buttons=Array.from(layer.querySelectorAll('button.kibble'));
-  const mobile=layer.clientWidth<620,slots=mobile?[205,650,100,748,310,540]:[235,610,125,710,345,510,70,760,180,660,290,560],n=slots.length;
+  const mobile=layer.clientWidth<620,slots=mobile?[205,650,100,748,310,540]:[220,595,70,745,365,520,145,670,295],n=slots.length;
   const total=Math.max(1,Math.ceil(buttons.length/n));current=Math.min(current,total-1);
   for(let i=0;i<buttons.length;i++){
    const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
-   const charm=seed%charms.length,len=24+((seed>>>8)%78),x=slots[i%n],y=ropeY(x),width=mobile?84:60,height=len+80;
+   const charm=seed%charms.length,len=24+((seed>>>8)%78),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
    btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
    btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-aspect','100 / '+height);
    if(!known.has(btn)){
