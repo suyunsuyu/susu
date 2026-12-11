@@ -155,7 +155,7 @@ const angle=byId('decor-angle'),angleValue=byId('angle-value');
 const mediaPreview=byId('decor-media-preview'),mediaTypes=['image','video'];
 const mediaInputs=Object.fromEntries(mediaTypes.map(type=>[type,{file:byId('decor-'+type+'-file'),status:byId('decor-'+type+'-status'),remove:byId('decor-'+type+'-remove')}]));
 const camera=byId('home-camera'),mediaTabs=byId('decor-media-tabs');
-let cameraBusy=false,viewer=null,activeMemory=null;
+let cameraBusy=false,viewer=null,activeMemory=null,clickedPoint=null;
 const thoughtTail=byId('decor-thought-tail');
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
 const stagedMedia=new Map();let previewUrl='';
@@ -209,6 +209,7 @@ function positionMemory(){
   if(!target||target.hidden){mediaDialog.close();return}
   const r=target.firstElementChild.getBoundingClientRect();
   const cx=clamp(r.left+r.width/2,pad,vw-pad),cy=clamp(r.top+r.height/2,pad,vh-pad);
+  const localAnchor=clickedPoint?{x:clamp(r.left+r.width*clickedPoint.x,pad,vw-pad),y:clamp(r.top+r.height*clickedPoint.y,pad,vh-pad)}:{x:cx,y:cy};
   // Try the reference's upper-left placement first, then choose a position
   // that stays visible and overlaps the selected drawing as little as possible.
   const gap=66;
@@ -218,7 +219,11 @@ function positionMemory(){
    [r.left-w-gap,cy-h*.5,'left'],
    [r.right+gap,cy-h*.5,'right'],
    [r.left-w*.8,r.bottom+gap,'below'],
-   [r.right-w*.2,r.bottom+gap,'below']
+   [r.right-w*.2,r.bottom+gap,'below'],
+   [localAnchor.x-w*.8,localAnchor.y-h-gap,'above'],
+   [localAnchor.x-w*.2,localAnchor.y+gap,'below'],
+   [localAnchor.x-w-gap,localAnchor.y-h*.5,'left'],
+   [localAnchor.x+gap,localAnchor.y-h*.5,'right']
   ];
   function overlap(a,b){return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))}
   let best=null;
@@ -226,7 +231,8 @@ function positionMemory(){
    const [rawX,rawY,side]=candidates[i],px=clamp(rawX,leftMin,rightMax),py=clamp(rawY,pad,vh-pad-h);
    const box={left:px-tabSpace,right:px+w,top:py,bottom:py+h};
    const collision=overlap(box,r),distance=Math.abs(px-rawX)+Math.abs(py-rawY);
-   const score=collision*10+distance+i*14;
+   const anchorCovered=localAnchor.x>box.left-18&&localAnchor.x<box.right+18&&localAnchor.y>box.top-18&&localAnchor.y<box.bottom+18;
+   const score=collision*.05+distance+i*14+(anchorCovered?100000:0);
    if(!best||score<best.score)best={x:px,y:py,side,score}
   }
   x=best.x;y=best.y;
@@ -237,11 +243,12 @@ function positionMemory(){
    const dx=tx-mx,dy=ty-my,scale=1/Math.max(Math.abs(dx)/Math.max(1,halfW),Math.abs(dy)/Math.max(1,halfH),.0001);
    return [mx+dx*Math.min(1,scale),my+dy*Math.min(1,scale)]
   }
-  const start=boundary(cx,cy,bx,by,Math.max(1,r.width/2),Math.max(1,r.height/2));
-  const end=boundary(bx,by,cx,cy,w/2,h/2);
+  const overlapsDrawing=overlap({left:x,right:x+w,top:y,bottom:y+h},r)>0;
+  const start=overlapsDrawing?[localAnchor.x,localAnchor.y]:boundary(cx,cy,bx,by,Math.max(1,r.width/2),Math.max(1,r.height/2));
+  const end=boundary(bx,by,start[0],start[1],w/2,h/2);
   const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
   const scale=Math.min(1,Math.max(.48,length/60));
-  thoughtTail.hidden=length<15||overlap({left:x,right:x+w,top:y,bottom:y+h},r)>0;
+  thoughtTail.hidden=length<12;
   thoughtTail.setAttribute('viewBox','0 0 '+vw+' '+vh);
   const fractions=[.16,.44,.77],radii=[3.2,5.6,9.2];
   [...thoughtTail.children].forEach((ellipse,i)=>{
@@ -266,10 +273,12 @@ function showMedia(id,media,preview=false){
  mediaDialog.classList.add('reveal');thoughtTail.classList.add('reveal');
 }
 function resetCamera(){camera.classList.remove('focusing');camera.style.transform='';cameraBusy=false}
-function focusMemory(id){
+function focusMemory(id,event){
  if(draft)return;
  if(mediaDialog.open&&activeMemory===id){mediaDialog.close();return}
  const target=nodes.get(id);if(!target||target.hidden)return;
+ const r=target.firstElementChild.getBoundingClientRect();
+ clickedPoint=event?.detail>0&&r.width&&r.height?{x:clamp((event.clientX-r.left)/r.width,0,1),y:clamp((event.clientY-r.top)/r.height,0,1)}:null;
  resetCamera();showMedia(id,saved[id].media);
 }
 for(const b of mediaTabs.querySelectorAll('button'))b.onclick=()=>{if(viewer?.entries[b.dataset.type]&&viewer.active!==b.dataset.type)renderViewer(b.dataset.type)};
@@ -278,7 +287,7 @@ document.addEventListener('click',e=>{if(mediaDialog.open&&!mediaDialog.contains
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mediaDialog.open){e.preventDefault();mediaDialog.close()}});
 window.addEventListener('resize',()=>{if(mediaDialog.open)positionMemory()});
 window.addEventListener('scroll',()=>{if(mediaDialog.open)positionMemory()},{passive:true});
-mediaDialog.addEventListener('close',()=>{if(mediaDialog.open)return;clearMediaView();viewer=null;activeMemory=null;thoughtTail.hidden=true;thoughtTail.classList.remove('reveal');mediaDialog.classList.remove('reveal');resetCamera()});
+mediaDialog.addEventListener('close',()=>{if(mediaDialog.open)return;clearMediaView();viewer=null;activeMemory=null;clickedPoint=null;thoughtTail.hidden=true;thoughtTail.classList.remove('reveal');mediaDialog.classList.remove('reveal');resetCamera()});
 const pieces=[
  ['carrier','Cat carrier',.5,.5,76,false,1254,1254],
  ['tower','Cat tower',.15,.45,30,false,311,600],['mat','Star mat',.68,.76,20,false,520,319],
@@ -342,8 +351,8 @@ try{
  el.className='home-ornament';el.dataset.piece=id;handle.className='resize-ornament';handle.hidden=true;
  const hit=img.firstElementChild.cloneNode(true);hit.setAttribute('class','ornament-hit');img.append(hit);
  el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el);
- const activate=()=>{if(!draft&&saved[id]?.show)focusMemory(id)};
- el.addEventListener('click',e=>{if(!draft){e.stopPropagation();activate()}});el.addEventListener('keydown',e=>{if(!draft&&saved[id]?.show&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}})
+ const activate=e=>{if(!draft&&saved[id]?.show)focusMemory(id,e)};
+ el.addEventListener('click',e=>{if(!draft){e.stopPropagation();activate(e)}});el.addEventListener('keydown',e=>{if(!draft&&saved[id]?.show&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}})
  }
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;console.warn(e);return}
