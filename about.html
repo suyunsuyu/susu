@@ -98,20 +98,30 @@ body.memory-focused .cat-home-main,body.memory-focused #decor-open,body.memory-f
 @keyframes memory-in{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes memory-photo-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#decor-memory-subject,#decor-thought-tail.reveal span,#decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs,#decor-media-view img,#decor-media-view video{animation:none;opacity:1;transform:none}}
-/* One desktop-shaped canvas at every viewport size. The layer's actual
-   dimensions scale together, so saved percentages retain their geometry. */
-body.cat-face-home .cat-home-main{height:100svh;min-height:0;width:100%;overflow:hidden}
-#home-camera{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;width:min(100vw,177.7777778svh);height:min(56.25vw,100svh);container-type:normal;transform-origin:0 0}
-#home-camera .cat-home-scene{width:60.1875%;max-width:none;top:52%;left:50%;aspect-ratio:1}
+/* Reserve navigation and safe-area margins, and fit the complete room. */
+body.cat-face-home{overflow:hidden}
+body.cat-face-home .cat-home-main{--room-h:100vh;height:var(--room-h);min-height:0;width:100%;overflow:hidden}
+@supports(height:100dvh){body.cat-face-home .cat-home-main{--room-h:100dvh}}
+.room-home-return{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));bottom:auto;left:auto;z-index:90;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 6px;background:transparent;color:#626262;text-decoration:none;font:400 clamp(10px,1.1vw,13px)/2.1 'Courier New',monospace;letter-spacing:.045em;white-space:nowrap}
+.room-home-return:hover{color:#111}
+#home-camera{position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 36px),calc((var(--room-h) - 112px) * 1.7777778));height:min(calc((100vw - 36px) * .5625),calc(var(--room-h) - 112px));container-type:normal;transform-origin:50% 50%}
+#home-camera .cat-home-scene{width:min(60.1875%,107%);max-width:none;top:52%;left:50%;aspect-ratio:1}
 #decoration-layer{position:absolute;inset:0;width:100%;height:100%;container-type:normal}
+@media(orientation:portrait){
+ #home-camera{width:min(calc(100% - 24px),calc((var(--room-h) - 112px) * .8));height:min(calc((100vw - 24px) * 1.25),calc(var(--room-h) - 112px))}
+ #home-camera .cat-home-scene{width:82%;top:48%}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #home-camera{width:min(calc(100% - 28px),calc((var(--room-h) - 84px) * 1.7777778));height:min(calc((100vw - 28px) * .5625),calc(var(--room-h) - 84px))}
+ .room-home-return{top:max(4px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+}
+@media(max-width:600px){#decor-tools{width:min(244px,86vw);padding:12px}.room-home-return{right:max(10px,env(safe-area-inset-right))}}
 #room-load-status{position:fixed;left:50%;bottom:44px;translate:-50% 0;max-width:90vw;text-align:center;font:11px/1.5 'Courier New',monospace;color:#999;pointer-events:none}
 #room-load-status:empty{display:none}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Umi’s interactive room">
-<nav class="cat-face-navigation" aria-label="Return navigation">
-<a href="index.html" aria-label="Back to home">HOME</a>
-</nav>
+<a class="room-home-return" href="index.html" aria-label="Back to home">HOME</a>
 <div id="home-camera"><div class="cat-home-scene">
 <section class="home-photo-area cat-mouth-photo" aria-label="Homepage photo">
 <div id="home-photo-grid"></div>
@@ -233,10 +243,10 @@ function restoreMemory(){
 }
 function positionMemory(){
  if(!viewer)return;
- const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ const vw=document.documentElement.clientWidth,vh=window.visualViewport?.height||window.innerHeight;
  const pad=vw<500?12:24,tabSpace=mediaTabs.hidden?0:31,stampPad=vw<500?12:14;
  const focused=!!activeMemory,ratio=Math.max(.12,Math.min(10,viewer.ratio||1.45));
- const gap=focused?Math.min(82,Math.max(48,vh*.10)):0;
+ const gap=focused?Math.min(82,Math.max(34,vh*.10)):0;
  let sw=0,sh=0,sbw=0,sbh=0;
  if(focused){
   const angle=subjectAngle*Math.PI/180,c=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
@@ -319,14 +329,48 @@ function layout(data){
  result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,maxSize(id)),angle:num(p.angle,0,-180,180),show:typeof p.show==='boolean'?p.show:show,media:normalizeMedia(p.media)}
  }return result
 }
+/* Read-only collision layout: preserve saved data and pick the closest
+   free position for each ornament, accounting for its rotated bounds. */
+function roomPositions(state,W,H,photoRect){
+ if(W<1||H<1)return {};
+ const gap=Math.max(3,Math.min(10,Math.min(W,H)*.014)),margin=gap+2;
+ const items=pieces.filter(([id])=>state[id]?.show).map(([id,,,,,,iw,ih])=>{
+  const p=state[id],fit=['tower','wand1','wand2','wand3'].includes(id)?iw/ih:1;
+  const w=Math.min(W,H)*p.w/100*fit,h=w*ih/iw,angle=p.angle*Math.PI/180,c=Math.abs(Math.cos(angle)),t=Math.abs(Math.sin(angle));
+  return {id,p,w,h,bw:w*c+h*t,bh:w*t+h*c}
+ }).sort((a,b)=>b.bw*b.bh-a.bw*a.bh||a.id.localeCompare(b.id));
+ const overlaps=(a,b)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
+ for(const scale of [1,.94,.88,.82,.76,.69,.61,.53,.45,.36,.28,.20,.14,.09]){
+  const placed=photoRect?[photoRect]:[],result={};let failed=false;
+  for(const item of items){
+   const {id,p}=item,w=item.w*scale,h=item.h*scale,bw=item.bw*scale,bh=item.bh*scale;
+   const minX=margin,minY=margin,maxX=W-margin-bw,maxY=H-margin-bh;
+   if(maxX<minX||maxY<minY){failed=true;break}
+   const wantX=clamp((W-w)*p.x+(w-bw)/2,minX,maxX),wantY=clamp((H-h)*p.y+(h-bh)/2,minY,maxY);
+   const X=new Set([wantX,minX,maxX]),Y=new Set([wantY,minY,maxY]);
+   for(const b of placed){X.add(clamp(b.x-bw-gap,minX,maxX));X.add(clamp(b.x+b.w+gap,minX,maxX));Y.add(clamp(b.y-bh-gap,minY,maxY));Y.add(clamp(b.y+b.h+gap,minY,maxY))}
+   let best=null,score=Infinity;
+   for(const x of X)for(const y of Y){const rect={x,y,w:bw,h:bh};const cost=(x-wantX)**2+(y-wantY)**2;if(cost<score&&!placed.some(b=>overlaps(rect,b))){best=rect;score=cost}}
+   if(!best){failed=true;break}
+   placed.push(best);result[id]={w,h,x:best.x+(bw-w)/2,y:best.y+(bh-h)/2};
+  }
+  if(!failed)return result;
+ }
+ return {};
+}
 function paint(){
  const state=draft||saved,W=layer.clientWidth,H=layer.clientHeight;
+ let photoRect=null;
+ const photo=byId('home-photo-grid');
+ if(photo.querySelector('img')){const b=photo.getBoundingClientRect(),l=layer.getBoundingClientRect();if(b.width>0&&b.height>0)photoRect={x:b.left-l.left,y:b.top-l.top,w:b.width,h:b.height}}
+ const arranged=draft?{}:roomPositions(state,W,H,photoRect);
  for(const [id,,,,,,iw,ih] of pieces){
  const el=nodes.get(id),p=state[id];if(!el||!p)continue;
  const unit=Math.min(W,H),fit=['tower','wand1','wand2','wand3'].includes(id)?iw/ih:1;
  const w=unit*p.w/100*fit,h=w*ih/iw;
  el.firstElementChild.style.transform='rotate('+p.angle+'deg)';
- Object.assign(el.style,{width:w+'px',height:h+'px',left:(W-w)*p.x+'px',top:(H-h)*p.y+'px'});
+ const box=arranged[id]||{w,h,x:(W-w)*p.x,y:(H-h)*p.y};
+ Object.assign(el.style,{width:box.w+'px',height:box.h+'px',left:box.x+'px',top:box.y+'px'});
  el.hidden=!p.show;
  const selected=!!draft&&selectedId===id;
  el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
@@ -367,6 +411,8 @@ try{
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;byId('room-load-status').textContent='Unable to load room decorations. Please refresh.';console.warn(e);return}
 new ResizeObserver(paint).observe(layer);
+new MutationObserver(paint).observe(byId('home-photo-grid'),{childList:true,subtree:true});
+window.addEventListener('orientationchange',()=>requestAnimationFrame(paint),{passive:true});
 open.onclick=()=>{if(!admin||cameraBusy)return;if(mediaDialog.open)mediaDialog.close();collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
 angle.oninput=()=>{draft[selectedId].angle=Number(angle.value);paint()};
