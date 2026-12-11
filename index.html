@@ -68,31 +68,36 @@
 #decor-media-editor .media-admin-slot input{max-width:100%;width:100%;font-size:11px}
 #decor-media-editor .media-admin-slot small{font-size:11px;overflow-wrap:anywhere}
 #decor-media-editor .media-admin-slot button{justify-self:start;font-size:11px}
-/* A small floating memory, anchored to the clicked drawing. */
-#decor-media-dialog{position:fixed;inset:auto;margin:0;width:var(--memory-w,300px);max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;isolation:isolate;z-index:20;color:#777}
-#decor-media-dialog::backdrop{background:transparent;backdrop-filter:none}
-#decor-memory-card{position:relative;background:#fff;border:1px solid #888;padding:8px;display:flex;flex-direction:column;gap:6px;height:var(--memory-h,210px);box-sizing:border-box}
-#decor-media-dialog header{margin:0;min-height:20px;flex:none;display:flex;justify-content:space-between;align-items:center}
-#decor-media-title{font:normal 10px/1.2 'Courier New',monospace;letter-spacing:.04em;color:#777;text-transform:uppercase}
-#decor-media-close{padding:0 2px;font-size:19px;line-height:1;color:#777}
-#decor-media-window{position:relative;min-height:0;flex:1;display:grid;place-items:center;overflow:hidden;background:#fff}
+/* Isolated memory composition: only the selected drawing and its media. */
+#decor-memory-stage{position:fixed;inset:0;background:#fff;z-index:18;overflow:hidden}
+body.memory-focused .cat-home-main,body.memory-focused #decor-open,body.memory-focused #decor-tools,body.memory-focused #admin-auth-button{visibility:hidden}
+#decor-memory-subject{position:absolute;display:grid;place-items:center;margin:0;padding:0;border:0;background:transparent;cursor:pointer;color:#999;animation:subject-in .32s ease both}
+#decor-memory-subject svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+#decor-memory-subject .ornament-line{stroke:#999;stroke-width:1;vector-effect:non-scaling-stroke}
+#decor-media-dialog{position:fixed;inset:auto;margin:0;width:var(--memory-w,420px);max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;isolation:isolate;z-index:20;color:#777}
+#decor-media-dialog::backdrop{background:transparent}
+#decor-memory-card{position:relative;height:var(--memory-h,300px);width:100%;box-sizing:border-box;isolation:isolate}
+#decor-memory-stamp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+#decor-media-close{position:absolute;top:12px;right:12px;z-index:3;display:grid;place-items:center;width:25px;height:25px;padding:0;border:0;border-radius:50%;background:#fffffff0;color:#777;font:22px/1 Arial,sans-serif;cursor:pointer}
+#decor-media-window{position:absolute;inset:var(--stamp-pad,13px);display:grid;place-items:center;overflow:hidden;background:#fff}
 #decor-media-view{width:100%;height:100%;min-height:0;display:grid;place-items:center}
-#decor-media-view img,#decor-media-view video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;animation:memory-photo-in .55s .12s ease both}
-#decor-media-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;background:#fff;font-size:11px}
-#decor-media-tabs{position:absolute;right:100%;top:25%;display:grid;gap:4px;z-index:1}
-#decor-media-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:34px;height:38px;padding:3px 2px;border:1px solid #aaa;border-right:none;background:#fff;color:#888;font:7px/1 'Courier New',monospace}
+#decor-media-view img,#decor-media-view video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;animation:memory-photo-in .45s .12s ease both}
+#decor-media-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;background:#fff;font:11px/1.5 'Courier New',monospace}
+#decor-media-tabs{position:absolute;right:100%;top:22%;display:grid;gap:4px;z-index:1}
+#decor-media-tabs button{display:grid;place-items:center;width:30px;height:32px;padding:3px;border:1px solid #aaa;border-right:none;background:#fff;color:#888}
 #decor-media-tabs button[aria-pressed=true]{background:#eee;color:#555;border-color:#777}
-#decor-media-tabs svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+#decor-media-tabs svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
 #decor-thought-tail{position:fixed;inset:0;overflow:visible;width:100%;height:100%;pointer-events:none;z-index:19;display:block}
 #decor-thought-tail span{position:absolute;display:block;border:1px solid #999;background:#fff;border-radius:50%;box-sizing:border-box;transform-origin:center;opacity:0}
 #decor-thought-tail.reveal span{animation:thought-in .26s cubic-bezier(.2,.75,.25,1) both}
 #decor-thought-tail.reveal span:nth-child(2){animation-delay:.13s}
 #decor-thought-tail.reveal span:nth-child(3){animation-delay:.26s}
 #decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs{animation:memory-in .48s .39s ease both}
+@keyframes subject-in{from{opacity:0}to{opacity:1}}
 @keyframes thought-in{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
 @keyframes memory-in{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes memory-photo-in{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#decor-thought-tail.reveal span,#decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs,#decor-media-view img,#decor-media-view video{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#decor-memory-subject,#decor-thought-tail.reveal span,#decor-media-dialog.reveal #decor-memory-card,#decor-media-dialog.reveal #decor-media-tabs,#decor-media-view img,#decor-media-view video{animation:none;opacity:1;transform:none}}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
@@ -125,15 +130,17 @@
 </section>
 <footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
 <div id="decor-feedback" role="status"></div></section>
+<div id="decor-memory-stage" hidden><button id="decor-memory-subject" type="button" aria-label="Close memory"></button></div>
 <div id="decor-thought-tail" aria-hidden="true" hidden><span></span><span></span><span></span></div>
-<dialog id="decor-media-dialog" aria-labelledby="decor-media-title">
+<dialog id="decor-media-dialog" aria-label="Memory">
 <div id="decor-memory-card">
-<header><h2 id="decor-media-title"></h2><button id="decor-media-close" type="button" aria-label="Close media">×</button></header>
+<svg id="decor-memory-stamp" aria-hidden="true"><path fill="#fff" stroke="#999" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+<button id="decor-media-close" type="button" aria-label="Close media">×</button>
 <div id="decor-media-window"><div id="decor-media-view"></div><p id="decor-media-error" role="status" hidden></p></div>
 </div>
 <div id="decor-media-tabs" role="group" aria-label="Media type" hidden>
-<button type="button" data-type="image" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg>PHOTO</button>
-<button type="button" data-type="video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m10 8 6 4-6 4z"/></svg>VIDEO</button>
+<button type="button" data-type="image" aria-label="Photo" title="Photo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></button>
+<button type="button" data-type="video" aria-label="Video" title="Video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m10 8 6 4-6 4z"/></svg></button>
 </div>
 </dialog>
 <dialog id="cat-home-info" aria-labelledby="cat-home-info-title">
@@ -156,7 +163,8 @@ const mediaPreview=byId('decor-media-preview'),mediaTypes=['image','video'];
 const mediaInputs=Object.fromEntries(mediaTypes.map(type=>[type,{file:byId('decor-'+type+'-file'),status:byId('decor-'+type+'-status'),remove:byId('decor-'+type+'-remove')}]));
 const camera=byId('home-camera'),mediaTabs=byId('decor-media-tabs');
 let cameraBusy=false,viewer=null,activeMemory=null,clickedPoint=null;
-const thoughtTail=byId('decor-thought-tail');
+const thoughtTail=byId('decor-thought-tail'),memoryStage=byId('decor-memory-stage'),memorySubject=byId('decor-memory-subject'),memoryStamp=byId('decor-memory-stamp');
+let subjectRatio=1,subjectAngle=0,subjectOriginal=null;
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
 const stagedMedia=new Map();let previewUrl='';
 function cleanMedia(value){
@@ -185,102 +193,87 @@ function clearMediaView(){
 function renderViewer(type){
  if(!viewer)return;
  clearMediaView();mediaError.hidden=true;mediaError.textContent='';
- const entry=viewer.entries[type];viewer.active=type;
+ const entry=viewer.entries[type];viewer.active=type;viewer.ratio=entry?.ratio||1.45;
  for(const b of mediaTabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.type===type));
- if(!entry){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;return}
+ if(!entry){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;positionMemory();return}
  const {media,file}=entry;if(file)previewUrl=URL.createObjectURL(file);
  const element=document.createElement(type==='video'?'video':'img');
  element.addEventListener('error',()=>{if(!mediaView.contains(element))return;mediaError.textContent='This media could not be displayed. Try a different file or browser.';mediaError.hidden=false});
  if(type==='video'){element.controls=true;element.playsInline=true;element.preload='metadata'}else element.alt=viewer.name;
- mediaView.append(element);element.src=file?previewUrl:media.url;
+ const loaded=()=>{if(!viewer||!mediaView.contains(element))return;const w=type==='video'?element.videoWidth:element.naturalWidth,h=type==='video'?element.videoHeight:element.naturalHeight;if(w>0&&h>0){entry.ratio=viewer.ratio=w/h;positionMemory()}};
+ element.addEventListener(type==='video'?'loadedmetadata':'load',loaded);
+ mediaView.append(element);element.src=file?previewUrl:media.url;positionMemory();
+}
+function stampPath(w,h){
+ const inset=1.5,rad=Math.min(8,Math.max(4,Math.min(w,h)/18));
+ const nx=Math.max(2,Math.round((w-2*inset)/25)),ny=Math.max(2,Math.round((h-2*inset)/25));
+ const sx=(w-2*inset)/nx,sy=(h-2*inset)/ny;
+ let d='M '+inset+' '+inset;
+ for(let i=0;i<nx;i++){const x=inset+(i+.5)*sx,r=Math.min(rad,sx*.37);d+=' H '+(x-r)+' A '+r+' '+r+' 0 0 0 '+(x+r)+' '+inset}
+ d+=' H '+(w-inset);
+ for(let i=0;i<ny;i++){const y=inset+(i+.5)*sy,r=Math.min(rad,sy*.37);d+=' V '+(y-r)+' A '+r+' '+r+' 0 0 0 '+(w-inset)+' '+(y+r)}
+ d+=' V '+(h-inset);
+ for(let i=nx-1;i>=0;i--){const x=inset+(i+.5)*sx,r=Math.min(rad,sx*.37);d+=' H '+(x+r)+' A '+r+' '+r+' 0 0 0 '+(x-r)+' '+(h-inset)}
+ d+=' H '+inset;
+ for(let i=ny-1;i>=0;i--){const y=inset+(i+.5)*sy,r=Math.min(rad,sy*.37);d+=' V '+(y+r)+' A '+r+' '+r+' 0 0 0 '+inset+' '+(y-r)}
+ return d+' Z'
+}
+function isolateMemory(id){
+ const source=nodes.get(id);if(!source)return;
+ subjectOriginal=source;subjectAngle=saved[id]?.angle||0;
+ const svg=source.firstElementChild.cloneNode(true);svg.querySelectorAll('.ornament-hit').forEach(n=>n.remove());
+ const box=svg.viewBox.baseVal;subjectRatio=box.width>0&&box.height>0?box.width/box.height:1;
+ svg.style.transform='rotate('+subjectAngle+'deg)';memorySubject.replaceChildren(svg);
+ memoryStage.hidden=false;document.body.classList.add('memory-focused');
+}
+function restoreMemory(){
+ memoryStage.hidden=true;memorySubject.replaceChildren();document.body.classList.remove('memory-focused');
+ if(subjectOriginal){subjectOriginal.focus({preventScroll:true});subjectOriginal=null}
 }
 function positionMemory(){
  if(!viewer)return;
  const vw=document.documentElement.clientWidth,vh=window.innerHeight;
- const pad=14,tabSpace=mediaTabs.hidden?0:35;
- const w=Math.max(130,Math.min(300,vw-pad*2-tabSpace,Math.round(vw*.43)));
- const h=Math.max(100,Math.min(220,Math.round(w*.72),vh-pad*2));
- const leftMin=pad+tabSpace,rightMax=vw-pad-w;
+ const pad=vw<500?12:24,tabSpace=mediaTabs.hidden?0:31,stampPad=vw<500?12:14;
+ const focused=!!activeMemory,ratio=Math.max(.12,Math.min(10,viewer.ratio||1.45));
+ const gap=focused?Math.min(82,Math.max(48,vh*.10)):0;
+ let sw=0,sh=0,sbw=0,sbh=0;
+ if(focused){
+  const angle=subjectAngle*Math.PI/180,c=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+  const maxW=Math.min(245,vw*.34),maxH=Math.min(190,vh*.25);
+  const scale=Math.min(maxW/(subjectRatio*c+sin),maxH/(subjectRatio*sin+c));
+  sw=subjectRatio*scale;sh=scale;sbw=sw*c+sh*sin;sbh=sw*sin+sh*c;
+ }
+ const maxW=Math.max(80,Math.min(720,vw-2*pad-tabSpace,focused?vw*.88:vw*.9)-2*stampPad);
+ const maxH=Math.max(50,Math.min(540,vh-2*pad-gap-sbh-2*stampPad));
+ const iw=Math.min(maxW,maxH*ratio),ih=iw/ratio,w=iw+2*stampPad,h=ih+2*stampPad;
  let x,y;
- if(!activeMemory){
-  x=(vw-w+tabSpace)/2;y=(vh-h)/2;thoughtTail.hidden=true;
- }else{
-  const target=nodes.get(activeMemory);
-  if(!target||target.hidden){mediaDialog.close();return}
-  const r=target.firstElementChild.getBoundingClientRect();
-  const cx=clamp(r.left+r.width/2,pad,vw-pad),cy=clamp(r.top+r.height/2,pad,vh-pad);
-  const localAnchor=clickedPoint?{x:clamp(r.left+r.width*clickedPoint.x,pad,vw-pad),y:clamp(r.top+r.height*clickedPoint.y,pad,vh-pad)}:{x:cx,y:cy};
-  // Try the reference's upper-left placement first, then choose a position
-  // that stays visible and overlaps the selected drawing as little as possible.
-  const gap=82;
-  const candidates=[
-   [r.left-w*.8,r.top-h-gap,'above'],
-   [r.right-w*.2,r.top-h-gap,'above'],
-   [r.left-w-gap,cy-h*.5,'left'],
-   [r.right+gap,cy-h*.5,'right'],
-   [r.left-w*.8,r.bottom+gap,'below'],
-   [r.right-w*.2,r.bottom+gap,'below'],
-   [localAnchor.x-w*.8,localAnchor.y-h-gap,'above'],
-   [localAnchor.x-w*.2,localAnchor.y+gap,'below'],
-   [localAnchor.x-w-gap,localAnchor.y-h*.5,'left'],
-   [localAnchor.x+gap,localAnchor.y-h*.5,'right']
-  ];
-  function overlap(a,b){return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))}
-  let best=null;
-  for(let i=0;i<candidates.length;i++){
-   const [rawX,rawY,side]=candidates[i],px=clamp(rawX,leftMin,rightMax),py=clamp(rawY,pad,vh-pad-h);
-   const box={left:px-tabSpace,right:px+w,top:py,bottom:py+h};
-   const collision=overlap(box,r),distance=Math.abs(px-rawX)+Math.abs(py-rawY);
-   const anchorCovered=localAnchor.x>box.left-18&&localAnchor.x<box.right+18&&localAnchor.y>box.top-18&&localAnchor.y<box.bottom+18;
-   const nearestX=clamp(localAnchor.x,box.left,box.right),nearestY=clamp(localAnchor.y,box.top,box.bottom);
-   const clearance=Math.hypot(nearestX-localAnchor.x,nearestY-localAnchor.y);
-   const score=collision*.05+distance+i*14+Math.max(0,65-clearance)*8+(anchorCovered?100000:0);
-   if(!best||score<best.score)best={x:px,y:py,side,score}
-  }
-  x=best.x;y=best.y;
-  const bx=x+w/2,by=y+h/2;
-  // Intersect the center-to-center ray with each bounding box to anchor the
-  // small circle at the drawing and the largest circle at the memory card.
-  function boundary(mx,my,tx,ty,halfW,halfH){
-   const dx=tx-mx,dy=ty-my,scale=1/Math.max(Math.abs(dx)/Math.max(1,halfW),Math.abs(dy)/Math.max(1,halfH),.0001);
-   return [mx+dx*Math.min(1,scale),my+dy*Math.min(1,scale)]
-  }
-  const overlapsDrawing=overlap({left:x,right:x+w,top:y,bottom:y+h},r)>0;
-  let start=overlapsDrawing?[localAnchor.x,localAnchor.y]:boundary(cx,cy,bx,by,Math.max(1,r.width/2),Math.max(1,r.height/2));
-  let end=boundary(bx,by,start[0],start[1],w/2,h/2);
-  if(Math.hypot(end[0]-start[0],end[1]-start[1])<60){
-   start=[localAnchor.x,localAnchor.y];end=boundary(bx,by,start[0],start[1],w/2,h/2)
-  }
-  // Never suppress the three circles. If the gap is too short, use a
-  // nearby outward-facing edge of the media card with room for the trail.
-  if(Math.hypot(end[0]-start[0],end[1]-start[1])<60){
-   const edges=[
-    {room:vh-y-h,base:[clamp(localAnchor.x,x+12,x+w-12),y+h],v:[0,1]},
-    {room:y,base:[clamp(localAnchor.x,x+12,x+w-12),y],v:[0,-1]},
-    {room:vw-x-w,base:[x+w,clamp(localAnchor.y,y+12,y+h-12)],v:[1,0]},
-    {room:x-tabSpace,base:[x-tabSpace,clamp(localAnchor.y,y+12,y+h-12)],v:[-1,0]}
-   ];
-   const edge=edges.sort((a,b)=>b.room-a.room)[0];end=edge.base;
-   const run=Math.min(82,Math.max(45,edge.room-5));
-   start=[end[0]+edge.v[0]*run,end[1]+edge.v[1]*run]
-  }
+ if(!focused){x=(vw-w+tabSpace)/2;y=(vh-h)/2;thoughtTail.hidden=true}
+ else{
+  const groupH=h+gap+sbh; y=Math.max(pad,(vh-groupH)/2);
+  const shift=Math.min(46,Math.max(0,(vw-w-tabSpace-2*pad)/3));
+  x=clamp((vw-w+tabSpace)/2-shift,pad+tabSpace,vw-pad-w);
+  const subjectX=clamp(x+w*.79,sbw/2+pad,vw-pad-sbw/2),subjectY=y+h+gap+sbh/2;
+  Object.assign(memorySubject.style,{width:sw+'px',height:sh+'px',left:(subjectX-sw/2)+'px',top:(subjectY-sh/2)+'px'});
+  const end=[clamp(subjectX-42,x+16,x+w-16),y+h],start=[subjectX,subjectY-sbh/2];
   const dx=end[0]-start[0],dy=end[1]-start[1],length=Math.hypot(dx,dy);
   thoughtTail.hidden=false;
-  const fractions=[.16,.44,.76],radii=[4,7,11];
+  const fractions=[.18,.47,.77],radii=[3.5,6.5,10.5];
   [...thoughtTail.children].forEach((circle,i)=>{
-   const t=fractions[i],curve=Math.sin(Math.PI*t)*Math.min(6,length*.08),rx=radii[i],ry=rx*.64;
-   const px=clamp(start[0]+dx*t+(length?dy/length*curve:0),rx+2,vw-rx-2);
-   const py=clamp(start[1]+dy*t-(length?dx/length*curve:0),ry+2,vh-ry-2);
+   const t=fractions[i],rx=radii[i],ry=rx*.62;
+   const px=start[0]+dx*t,py=start[1]+dy*t;
    Object.assign(circle.style,{left:(px-rx)+'px',top:(py-ry)+'px',width:2*rx+'px',height:2*ry+'px'})
-  })
+  });
  }
- mediaDialog.style.setProperty('--memory-w',w+'px');mediaDialog.style.setProperty('--memory-h',h+'px');
+ mediaDialog.style.setProperty('--memory-w',w+'px');mediaDialog.style.setProperty('--memory-h',h+'px');mediaDialog.style.setProperty('--stamp-pad',stampPad+'px');
  mediaDialog.style.left=x+'px';mediaDialog.style.top=y+'px';
+ memoryStamp.setAttribute('viewBox','0 0 '+w+' '+h);
+ memoryStamp.querySelector('path').setAttribute('d',stampPath(w,h));
 }
 function showMedia(id,media,preview=false){
  const name=pieces.find(p=>p[0]===id)?.[1]||'Memory',entries={};
  for(const type of mediaTypes){const file=preview?pendingFor(id,type):null;const item=media?.[type];if(file||item)entries[type]={file,media:item}}
- viewer={name,entries,active:null};activeMemory=preview?null:id;byId('decor-media-title').textContent=name;
+ viewer={name,entries,active:null,ratio:1.45};activeMemory=preview?null:id;
+ if(!preview)isolateMemory(id);else if(!memoryStage.hidden)restoreMemory();
  mediaTabs.hidden=Object.keys(entries).length<2;
  mediaDialog.classList.remove('reveal');thoughtTail.classList.remove('reveal');
  positionMemory();renderViewer(entries.image?'image':entries.video?'video':null);
@@ -293,17 +286,17 @@ function focusMemory(id,event){
  if(draft)return;
  if(mediaDialog.open&&activeMemory===id){mediaDialog.close();return}
  const target=nodes.get(id);if(!target||target.hidden)return;
- const r=target.firstElementChild.getBoundingClientRect();
- clickedPoint=event?.detail>0&&r.width&&r.height?{x:clamp((event.clientX-r.left)/r.width,0,1),y:clamp((event.clientY-r.top)/r.height,0,1)}:null;
  resetCamera();showMedia(id,saved[id].media);
 }
 for(const b of mediaTabs.querySelectorAll('button'))b.onclick=()=>{if(viewer?.entries[b.dataset.type]&&viewer.active!==b.dataset.type)renderViewer(b.dataset.type)};
 byId('decor-media-close').onclick=()=>mediaDialog.close();
+memorySubject.onclick=()=>mediaDialog.close();
+memoryStage.addEventListener('click',e=>{if(e.target===memoryStage&&mediaDialog.open)mediaDialog.close()});
 document.addEventListener('click',e=>{if(mediaDialog.open&&!mediaDialog.contains(e.target)&&!e.target.closest('.home-ornament')&&!e.target.closest('#decor-media-preview'))mediaDialog.close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mediaDialog.open){e.preventDefault();mediaDialog.close()}});
 window.addEventListener('resize',()=>{if(mediaDialog.open)positionMemory()});
 window.addEventListener('scroll',()=>{if(mediaDialog.open)positionMemory()},{passive:true});
-mediaDialog.addEventListener('close',()=>{if(mediaDialog.open)return;clearMediaView();viewer=null;activeMemory=null;clickedPoint=null;thoughtTail.hidden=true;thoughtTail.classList.remove('reveal');mediaDialog.classList.remove('reveal');resetCamera()});
+mediaDialog.addEventListener('close',()=>{if(mediaDialog.open)return;clearMediaView();viewer=null;activeMemory=null;clickedPoint=null;thoughtTail.hidden=true;thoughtTail.classList.remove('reveal');mediaDialog.classList.remove('reveal');restoreMemory();resetCamera()});
 const pieces=[
  ['carrier','Cat carrier',.5,.5,76,false,1254,1254],
  ['tower','Cat tower',.15,.45,30,false,311,600],['mat','Star mat',.68,.76,20,false,520,319],
