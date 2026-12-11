@@ -44,27 +44,42 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{visibility:visible;opacity:1;pointer-events:auto}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font-family:inherit}
 .cat-photo-page #cat-home-info{position:fixed;margin:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
-/* Keep the actual film frame centered, independent of the navigation,
-   thumbnails, edit button and playback controls. */
+/* The photo frame itself, rather than the gallery group, is anchored
+   to the center of the visible viewport. */
 html:root{color-scheme:light;background:#fff}
-body.cat-photo-page{margin:0;min-width:280px;min-height:100svh;background:#fff}
+body.cat-photo-page{margin:0;min-width:0;min-height:100svh;background:#fff;overflow:hidden}
 .cat-photo-page .cat-face-navigation{font:clamp(10px,1.1vw,13px)/2.1 'Courier New',monospace;letter-spacing:.045em;gap:clamp(10px,3vw,30px);padding:clamp(12px,2.2svh,24px) 12px;min-height:0}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font:inherit;letter-spacing:inherit;font-weight:400}
-body.cat-photo-page main.cat-picture-show{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;max-width:none;height:100svh;min-height:0;margin:0;padding:0!important}
+body.cat-photo-page main.cat-picture-show{
+ position:fixed;inset:auto;left:var(--view-left,0px);top:var(--view-top,0px);
+ width:var(--view-width,100vw);height:var(--view-height,100dvh);
+ display:block;box-sizing:border-box;max-width:none;min-width:0;min-height:0;max-height:none;
+ margin:0;padding:0!important;overflow:visible
+}
 main.cat-picture-show .cat-photo-area{
  --rail:clamp(28px,6vw,74px);--rail-gap:clamp(6px,2vw,24px);
- --frame-width:min(860px,calc(100vw - 2 * var(--rail) - 2 * var(--rail-gap) - 24px),max(72px,calc((100svh - 152px) * 1.43618)));
- display:grid;grid-template-columns:var(--rail) var(--frame-width) var(--rail);grid-template-rows:auto;column-gap:var(--rail-gap);row-gap:0;align-items:center;justify-content:center;
- position:relative;width:max-content;max-width:100%;min-height:0;margin:0;padding:0;
+ --frame-width:min(860px,calc(100vw - 2 * var(--rail) - 2 * var(--rail-gap) - 24px),calc(max(1px,100dvh - 152px) * 1.43618));
+ --frame-height:calc(var(--frame-width) * .6962890625);
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;min-width:0;min-height:0;margin:0;padding:0
 }
-.cat-picture-show .cat-photo-area>.film-reel{grid-column:2;grid-row:1;width:100%;height:auto;aspect-ratio:2048/1426;box-sizing:border-box;margin:0}
-.cat-picture-show #corridor-thumbnails{grid-column:1;grid-row:1;align-self:stretch;min-height:0;height:0;min-height:100%;margin:0;padding:0;gap:clamp(4px,1vw,10px)}
+.cat-picture-show .cat-photo-area>.film-reel{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:var(--frame-width);height:var(--frame-height);max-width:none;min-width:0;min-height:0;
+ aspect-ratio:2048/1426;box-sizing:border-box;margin:0
+}
+/* Match both axes of the inner picture to the centered frame. */
+.cat-photo-area>.film-reel[data-frame=paper] #cat-photo-grid.corridor-track{top:7.5%;bottom:7.5%}
+.cat-picture-show #corridor-thumbnails{
+ position:absolute;right:calc(50% + var(--frame-width) / 2 + var(--rail-gap));left:auto;top:50%;transform:translateY(-50%);
+ width:var(--rail);height:var(--frame-height);min-height:0;max-height:none;
+ margin:0;padding:0;gap:clamp(4px,1vw,10px);display:flex;flex-direction:column;overflow:auto
+}
 .cat-picture-show #corridor-thumbnails button{width:100%;height:auto;aspect-ratio:4/3;flex:none}
-.cat-picture-show .corridor-heading{position:absolute;right:calc(var(--rail) + var(--rail-gap));bottom:calc(100% + 8px);margin:0;padding:0;min-height:0}
-.cat-picture-show .corridor-controls{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;margin:0}
-.cat-picture-show #cat-photo-load-status{position:absolute;top:calc(100% + 46px);left:50%;transform:translateX(-50%);width:min(320px,100%);text-align:center;margin:0}
+.cat-picture-show .corridor-heading{position:absolute;left:auto;right:calc(50% - var(--frame-width) / 2);top:auto;bottom:calc(50% + var(--frame-height) / 2 + 8px);margin:0;padding:0;min-height:0}
+.cat-picture-show .corridor-controls{position:absolute;top:calc(50% + var(--frame-height) / 2 + 10px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;margin:0}
+.cat-picture-show #cat-photo-load-status{position:absolute;top:calc(50% + var(--frame-height) / 2 + 46px);left:50%;transform:translateX(-50%);width:min(320px,100%);text-align:center;margin:0}
 .cat-picture-show #cat-photo-load-status:empty{display:none}
-@media(max-width:600px){.cat-photo-page .cat-face-navigation{padding-inline:8px}.cat-picture-show .corridor-controls{top:calc(100% + 8px)}}
+@media(max-width:600px){.cat-photo-page .cat-face-navigation{padding-inline:8px}.cat-picture-show .corridor-controls{top:calc(50% + var(--frame-height) / 2 + 8px)}}
 </style></head>
 <body class="cat-photo-page">
 
@@ -99,6 +114,22 @@ main.cat-picture-show .cat-photo-area{
 <script>(()=>{
 const track=document.querySelector('#cat-photo-grid'), play=document.querySelector('#corridor-play'),thumbs=document.querySelector('#corridor-thumbnails');
 let photos=[], wantsPlayback=false, frameId=null,lastTime=0,offset=0,loopWidth=0,belt=null,drag=null;
+const stage=document.querySelector('main.cat-picture-show'),area=stage.querySelector('.cat-photo-area'),navigation=document.querySelector('.cat-face-navigation');
+function fitViewport(){
+ const v=window.visualViewport,w=v?.width||document.documentElement.clientWidth,h=v?.height||window.innerHeight;
+ const rail=Math.min(74,Math.max(20,w*.06)),gap=Math.min(24,Math.max(4,w*.02));
+ const reserve=Math.min(h*.68,2*Math.max(62,navigation.getBoundingClientRect().height+12));
+ const frameWidth=Math.max(1,Math.min(860,w-2*(rail+gap)-Math.min(24,w*.06),(h-reserve)*2048/1426));
+ const frameHeight=frameWidth*1426/2048;
+ for(const [name,value] of Object.entries({'--view-left':v?.offsetLeft||0,'--view-top':v?.offsetTop||0,'--view-width':w,'--view-height':h}))stage.style.setProperty(name,value+'px');
+ for(const [name,value] of Object.entries({'--rail':rail,'--rail-gap':gap,'--frame-width':frameWidth,'--frame-height':frameHeight}))area.style.setProperty(name,value+'px');
+}
+fitViewport();
+window.addEventListener('resize',fitViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',fitViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',fitViewport,{passive:true});
+new ResizeObserver(fitViewport).observe(navigation);
+
 function markThumb(){if(!photos.length||!loopWidth)return;const index=Math.round(offset/(loopWidth/photos.length))%photos.length;for(const [i,b] of [...thumbs.children].entries())b.setAttribute('aria-pressed',String(i===index));}
 function drawBelt(){if(belt&&loopWidth>0){offset=((offset%loopWidth)+loopWidth)%loopWidth;belt.style.transform='translate3d('+(-offset)+'px,0,0)';markThumb();}}
 function updatePlay(){play.disabled=!photos.length;play.dataset.playing=String(wantsPlayback);play.setAttribute('aria-pressed',String(wantsPlayback));play.setAttribute('aria-label',wantsPlayback?'Pause slideshow':'Play slideshow');}
