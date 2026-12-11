@@ -101,9 +101,11 @@ body.memory-focused .cat-home-main,body.memory-focused #decor-open,body.memory-f
 /* One desktop-shaped canvas at every viewport size. The layer's actual
    dimensions scale together, so saved percentages retain their geometry. */
 body.cat-face-home .cat-home-main{height:100svh;min-height:0;width:100%;overflow:hidden}
-#home-camera{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;width:min(100%,177.7777778svh);height:auto;aspect-ratio:16/9;container-type:size;transform-origin:0 0}
+#home-camera{position:absolute;inset:auto;left:50%;top:50%;translate:-50% -50%;width:min(100vw,177.7777778svh);height:min(56.25vw,100svh);container-type:normal;transform-origin:0 0}
 #home-camera .cat-home-scene{width:60.1875%;max-width:none;top:52%;left:50%;aspect-ratio:1}
-#decoration-layer{position:absolute;inset:0;width:100%;height:100%}
+#decoration-layer{position:absolute;inset:0;width:100%;height:100%;container-type:normal}
+#room-load-status{position:fixed;left:50%;bottom:44px;translate:-50% 0;max-width:90vw;text-align:center;font:11px/1.5 'Courier New',monospace;color:#999;pointer-events:none}
+#room-load-status:empty{display:none}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Umi’s interactive room">
@@ -118,6 +120,7 @@ body.cat-face-home .cat-home-main{height:100svh;min-height:0;width:100%;overflow
 </section>
 </div>
 <div id="decoration-layer"></div></div>
+<p id="room-load-status" role="status"></p>
 </main>
 <button id="decor-open" type="button" hidden>Edit decorations</button>
 <section id="decor-tools" aria-label="Edit decorations" hidden>
@@ -362,7 +365,7 @@ try{
  el.addEventListener('click',e=>{if(!draft){e.stopPropagation();activate(e)}});el.addEventListener('keydown',e=>{if(!draft&&saved[id]?.show&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}})
  }
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
-}catch(e){open.title=e.message;console.warn(e);return}
+}catch(e){open.title=e.message;byId('room-load-status').textContent='Unable to load room decorations. Please refresh.';console.warn(e);return}
 new ResizeObserver(paint).observe(layer);
 open.onclick=()=>{if(!admin||cameraBusy)return;if(mediaDialog.open)mediaDialog.close();collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
