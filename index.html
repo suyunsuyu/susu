@@ -21,14 +21,6 @@
   border: 0; padding: 0; background: transparent;
 }
 </style><style>
-.cat-photo-page .cat-home{width:auto;height:auto;min-width:0}
-main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1280px;padding:clamp(90px,12vh,128px) clamp(14px,4vw,56px) 100px}
-.cat-picture-show .cat-photo-area{--rail:clamp(36px,6vw,74px);display:grid;grid-template-columns:var(--rail) minmax(0,860px) var(--rail);justify-content:center;column-gap:clamp(6px,2vw,24px)}
-.corridor-heading,.cat-photo-area>.film-reel,.corridor-controls,#cat-photo-load-status{grid-column:2}
-.cat-photo-area>.film-reel{grid-row:2}
-#corridor-thumbnails{grid-column:1;grid-row:2;flex-direction:column;align-self:stretch;min-height:0;height:0;min-height:100%;margin:0;box-sizing:border-box;overflow:auto}
-#corridor-thumbnails button{width:100%;height:auto;aspect-ratio:4/3}
-.corridor-controls{justify-content:center}
 [hidden]{display:none!important}
 .cat-face-navigation{position:absolute;z-index:2;inset:clamp(12px,4svh,42px) 12px auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(10px,3vw,30px);font-size:clamp(10px,1.1vw,13px);line-height:2.1;letter-spacing:.045em}
 .cat-face-navigation a,.cat-face-navigation button{display:block;position:relative;margin:0;padding:0 3px;border:0;background:transparent;color:#626262;text-align:left;text-decoration:none;white-space:nowrap;transition:color .15s,transform .15s}
@@ -44,33 +36,34 @@ main.cat-picture-show{display:block;box-sizing:border-box;width:100%;max-width:1
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{visibility:visible;opacity:1;pointer-events:auto}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font-family:inherit}
 .cat-photo-page #cat-home-info{position:fixed;margin:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
-/* The photo frame itself, rather than the gallery group, is anchored
-   to the center of the visible viewport. */
-html:root{color-scheme:light;background:#fff}
-body.cat-photo-page{margin:0;min-width:0;min-height:100svh;background:#fff;overflow:hidden}
+/* Native responsive viewport layout: the film is the center anchor.
+   No cached visualViewport dimensions are used after rotation. */
+html:root{color-scheme:light;background:#fff;overflow:hidden}
+body.cat-photo-page{margin:0;min-width:0;min-height:0;background:#fff;overflow:hidden}
 .cat-photo-page .cat-face-navigation{font:clamp(10px,1.1vw,13px)/2.1 'Courier New',monospace;letter-spacing:.045em;gap:clamp(10px,3vw,30px);padding:clamp(12px,2.2svh,24px) 12px;min-height:0}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font:inherit;letter-spacing:inherit;font-weight:400}
 body.cat-photo-page main.cat-picture-show{
- position:fixed;inset:auto;left:var(--view-left,0px);top:var(--view-top,0px);
- width:var(--view-width,100vw);height:var(--view-height,100dvh);
- display:block;box-sizing:border-box;max-width:none;min-width:0;min-height:0;max-height:none;
- margin:0;padding:0!important;overflow:visible
+ --screen-h:100vh;
+ position:fixed;inset:0 0 auto;display:block;box-sizing:border-box;width:100%;height:var(--screen-h);
+ max-width:none;min-width:0;min-height:0;max-height:none;margin:0;padding:0!important;overflow:visible
 }
-main.cat-picture-show .cat-photo-area{
- --rail:clamp(28px,6vw,74px);--rail-gap:clamp(6px,2vw,24px);
- --frame-width:min(860px,calc(100vw - 2 * var(--rail) - 2 * var(--rail-gap) - 24px),calc(max(1px,100dvh - 152px) * 1.43618));
+@supports(height:100dvh){body.cat-photo-page main.cat-picture-show{--screen-h:100dvh}}
+body.cat-photo-page main.cat-picture-show .cat-photo-area{
+ --rail:clamp(20px,6vw,74px);--rail-gap:clamp(4px,2vw,24px);
+ --side-space:calc(var(--rail) + var(--rail-gap) + 12px);
+ --vertical-space:clamp(64px,9vh,88px);
+ --frame-width:max(1px,min(860px,calc(100vw - var(--side-space) - var(--side-space)),calc((var(--screen-h) - var(--vertical-space) - var(--vertical-space)) * 1.436185133)));
  --frame-height:calc(var(--frame-width) * .6962890625);
  position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;min-width:0;min-height:0;margin:0;padding:0
 }
-.cat-picture-show .cat-photo-area>.film-reel{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+body.cat-photo-page .cat-photo-area>.film-reel{
+ position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
  width:var(--frame-width);height:var(--frame-height);max-width:none;min-width:0;min-height:0;
  aspect-ratio:2048/1426;box-sizing:border-box;margin:0
 }
-/* Match both axes of the inner picture to the centered frame. */
 .cat-photo-area>.film-reel[data-frame=paper] #cat-photo-grid.corridor-track{top:7.5%;bottom:7.5%}
-.cat-picture-show #corridor-thumbnails{
- position:absolute;right:calc(50% + var(--frame-width) / 2 + var(--rail-gap));left:auto;top:50%;transform:translateY(-50%);
+body.cat-photo-page #corridor-thumbnails{
+ position:absolute;right:calc(50% + var(--frame-width) / 2 + var(--rail-gap));left:auto;top:50%;bottom:auto;transform:translateY(-50%);
  width:var(--rail);height:var(--frame-height);min-height:0;max-height:none;
  margin:0;padding:0;gap:clamp(4px,1vw,10px);display:flex;flex-direction:column;overflow:auto
 }
@@ -79,6 +72,11 @@ main.cat-picture-show .cat-photo-area{
 .cat-picture-show .corridor-controls{position:absolute;top:calc(50% + var(--frame-height) / 2 + 10px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;margin:0}
 .cat-picture-show #cat-photo-load-status{position:absolute;top:calc(50% + var(--frame-height) / 2 + 46px);left:50%;transform:translateX(-50%);width:min(320px,100%);text-align:center;margin:0}
 .cat-picture-show #cat-photo-load-status:empty{display:none}
+@media(orientation:landscape) and (max-height:540px){
+ body.cat-photo-page main.cat-picture-show .cat-photo-area{--vertical-space:56px}
+ .cat-photo-page .cat-face-navigation{padding-block:8px}
+ .cat-picture-show .corridor-controls{top:calc(50% + var(--frame-height) / 2 + 6px)}
+}
 @media(max-width:600px){.cat-photo-page .cat-face-navigation{padding-inline:8px}.cat-picture-show .corridor-controls{top:calc(50% + var(--frame-height) / 2 + 8px)}}
 </style></head>
 <body class="cat-photo-page">
@@ -114,22 +112,6 @@ main.cat-picture-show .cat-photo-area{
 <script>(()=>{
 const track=document.querySelector('#cat-photo-grid'), play=document.querySelector('#corridor-play'),thumbs=document.querySelector('#corridor-thumbnails');
 let photos=[], wantsPlayback=false, frameId=null,lastTime=0,offset=0,loopWidth=0,belt=null,drag=null;
-const stage=document.querySelector('main.cat-picture-show'),area=stage.querySelector('.cat-photo-area'),navigation=document.querySelector('.cat-face-navigation');
-function fitViewport(){
- const v=window.visualViewport,w=v?.width||document.documentElement.clientWidth,h=v?.height||window.innerHeight;
- const rail=Math.min(74,Math.max(20,w*.06)),gap=Math.min(24,Math.max(4,w*.02));
- const reserve=Math.min(h*.68,2*Math.max(62,navigation.getBoundingClientRect().height+12));
- const frameWidth=Math.max(1,Math.min(860,w-2*(rail+gap)-Math.min(24,w*.06),(h-reserve)*2048/1426));
- const frameHeight=frameWidth*1426/2048;
- for(const [name,value] of Object.entries({'--view-left':v?.offsetLeft||0,'--view-top':v?.offsetTop||0,'--view-width':w,'--view-height':h}))stage.style.setProperty(name,value+'px');
- for(const [name,value] of Object.entries({'--rail':rail,'--rail-gap':gap,'--frame-width':frameWidth,'--frame-height':frameHeight}))area.style.setProperty(name,value+'px');
-}
-fitViewport();
-window.addEventListener('resize',fitViewport,{passive:true});
-window.visualViewport?.addEventListener('resize',fitViewport,{passive:true});
-window.visualViewport?.addEventListener('scroll',fitViewport,{passive:true});
-new ResizeObserver(fitViewport).observe(navigation);
-
 function markThumb(){if(!photos.length||!loopWidth)return;const index=Math.round(offset/(loopWidth/photos.length))%photos.length;for(const [i,b] of [...thumbs.children].entries())b.setAttribute('aria-pressed',String(i===index));}
 function drawBelt(){if(belt&&loopWidth>0){offset=((offset%loopWidth)+loopWidth)%loopWidth;belt.style.transform='translate3d('+(-offset)+'px,0,0)';markThumb();}}
 function updatePlay(){play.disabled=!photos.length;play.dataset.playing=String(wantsPlayback);play.setAttribute('aria-pressed',String(wantsPlayback));play.setAttribute('aria-label',wantsPlayback?'Pause slideshow':'Play slideshow');}
@@ -144,6 +126,8 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])track.addEv
 track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();offset+=(e.key==='ArrowRight'?1:-1)*track.clientWidth/3;drawBelt();}});
 document.querySelector('#cat-photos-open').addEventListener('click',stopFrames);track.addEventListener('dblclick',stopFrames);
 new ResizeObserver(measure).observe(track);
+window.addEventListener('resize',measure,{passive:true});
+window.addEventListener('orientationchange',()=>requestAnimationFrame(()=>requestAnimationFrame(measure)),{passive:true});
 document.addEventListener('close',e=>{if(e.target.id==='cat-photo-editor')resume()},true);
 document.addEventListener('visibilitychange',()=>document.hidden?stopFrames():resume());
 document.addEventListener('umi-photos-updated',e=>{
