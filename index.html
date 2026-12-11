@@ -60,6 +60,33 @@
 #decor-media-close{border:0;background:none;font-size:22px;color:#666;padding:0 5px}
 #decor-media-view img,#decor-media-view video{display:block;max-width:100%;max-height:72svh;width:auto;height:auto;margin:auto;object-fit:contain}
 #decor-media-error{color:#777;text-align:center;margin:8px 0}
+/* The camera is independent from fixed navigation and the admin controls. */
+#home-camera{position:absolute;inset:0;transform-origin:0 0;transition:transform .66s cubic-bezier(.2,.72,.2,1)}
+#home-camera.focusing{pointer-events:none}
+#home-camera.focusing .home-ornament,#home-camera.focusing .home-ornament svg,#home-camera.focusing .ornament-hit{pointer-events:none!important}
+#decor-media-editor .media-admin-slot{display:grid;gap:4px;padding:5px 0;border-bottom:1px solid #eee}
+#decor-media-editor .media-admin-slot input{max-width:100%;width:100%;font-size:11px}
+#decor-media-editor .media-admin-slot small{font-size:11px;overflow-wrap:anywhere}
+#decor-media-editor .media-admin-slot button{justify-self:start;font-size:11px}
+#decor-media-dialog{width:min(620px,calc(100vw - 70px),calc(85svh * 1.15));max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;isolation:isolate}
+#decor-media-dialog::backdrop{background:rgba(255,255,255,.48);backdrop-filter:none}
+#decor-stamp{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 5px 13px #00000012)}
+#decor-stamp-inner{position:relative;padding:6% 6% 7%;aspect-ratio:600 / 520;display:flex;flex-direction:column;gap:3%;box-sizing:border-box}
+#decor-media-dialog header{margin:0;min-height:24px;flex:none;display:flex;justify-content:space-between;align-items:center}
+#decor-media-title{font:normal clamp(11px,2.3vw,17px)/1.2 'Courier New',monospace;letter-spacing:.035em;color:#747474}
+#decor-media-close{padding:0 2px;font-size:25px;line-height:1;color:#777}
+#decor-media-window{position:relative;min-height:0;flex:1;border:1px solid #8d8d8d;background:#fff;display:grid;place-items:center;overflow:hidden}
+#decor-media-view{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+#decor-media-view img,#decor-media-view video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+#decor-media-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:15px;background:#fffffff0;font-size:12px}
+#decor-media-tabs{position:absolute;right:100%;top:19%;display:grid;gap:5px;z-index:1}
+#decor-media-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:42px;height:48px;padding:4px 2px;border:1px solid #aaa;border-right:none;background:#fff;color:#888;font:8px/1 'Courier New',monospace;letter-spacing:.01em}
+#decor-media-tabs button[aria-pressed=true]{background:#eee;color:#555;border-color:#777}
+#decor-media-tabs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+#decor-media-dialog[open]{animation:stamp-in .26s ease-out both}
+@keyframes stamp-in{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:480px){#decor-media-dialog{width:min(calc(100vw - 64px),calc(85svh * 1.15));margin-left:auto;margin-right:15px}#decor-media-tabs button{width:34px;height:42px;font-size:7px}#decor-media-tabs svg{width:13px;height:13px}}
+@media(prefers-reduced-motion:reduce){#home-camera{transition:none}#decor-media-dialog[open]{animation:none}}
 </style></head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Lee Su-yoon homepage">
@@ -69,14 +96,14 @@
 <a href="works.html">WORK</a>
 <button id="cat-info-open" type="button">INFO</button>
 </nav>
-<div class="cat-home-scene">
+<div id="home-camera"><div class="cat-home-scene">
 <section class="home-photo-area cat-mouth-photo" aria-label="Homepage photo">
 <div id="home-photo-grid"></div>
 <button id="home-photos-open" type="button" hidden>UPLOAD PHOTO</button>
 <p id="home-photo-load-status" role="status"></p>
 </section>
 </div>
-<div id="decoration-layer"></div>
+<div id="decoration-layer"></div></div>
 </main>
 <button id="decor-open" type="button" hidden>Edit decorations</button>
 <section id="decor-tools" aria-label="Edit decorations" hidden>
@@ -86,15 +113,22 @@
 <label>Rotation <input type="range" id="decor-angle" min="-180" max="180" step="1"><output id="angle-value" for="decor-angle">0°</output></label>
 <section id="decor-media-editor" aria-label="Element media">
 <strong>Photo / Video</strong>
-<div id="decor-media-status" role="status"></div>
-<input id="decor-media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.webm,.mov" aria-label="Choose photo or video">
-<div id="decor-media-actions"><button id="decor-media-preview" type="button">Preview</button><button id="decor-media-remove" type="button">Remove</button></div>
+<div class="media-admin-slot"><span>PHOTO</span><small id="decor-image-status"></small><input id="decor-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" aria-label="Choose photo"><button id="decor-image-remove" type="button">Remove photo</button></div>
+<div class="media-admin-slot"><span>VIDEO</span><small id="decor-video-status"></small><input id="decor-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="Choose video"><button id="decor-video-remove" type="button">Remove video</button></div>
+<div id="decor-media-actions"><button id="decor-media-preview" type="button">Preview</button></div>
 </section>
 <footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
 <div id="decor-feedback" role="status"></div></section>
 <dialog id="decor-media-dialog" aria-labelledby="decor-media-title">
+<svg id="decor-stamp" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true"><path d="M 10 2 H 18 A 12 12 0 0 0 42 2 H 58 A 12 12 0 0 0 82 2 H 98 A 12 12 0 0 0 122 2 H 138 A 12 12 0 0 0 162 2 H 178 A 12 12 0 0 0 202 2 H 218 A 12 12 0 0 0 242 2 H 258 A 12 12 0 0 0 282 2 H 298 A 12 12 0 0 0 322 2 H 338 A 12 12 0 0 0 362 2 H 378 A 12 12 0 0 0 402 2 H 418 A 12 12 0 0 0 442 2 H 458 A 12 12 0 0 0 482 2 H 498 A 12 12 0 0 0 522 2 H 538 A 12 12 0 0 0 562 2 H 590 L 598 10 V 18 A 12 12 0 0 0 598 42 V 58 A 12 12 0 0 0 598 82 V 98 A 12 12 0 0 0 598 122 V 138 A 12 12 0 0 0 598 162 V 178 A 12 12 0 0 0 598 202 V 218 A 12 12 0 0 0 598 242 V 258 A 12 12 0 0 0 598 282 V 298 A 12 12 0 0 0 598 322 V 338 A 12 12 0 0 0 598 362 V 378 A 12 12 0 0 0 598 402 V 418 A 12 12 0 0 0 598 442 V 458 A 12 12 0 0 0 598 482 V 510 L 590 518 H 582 A 12 12 0 0 0 558 518 H 542 A 12 12 0 0 0 518 518 H 502 A 12 12 0 0 0 478 518 H 462 A 12 12 0 0 0 438 518 H 422 A 12 12 0 0 0 398 518 H 382 A 12 12 0 0 0 358 518 H 342 A 12 12 0 0 0 318 518 H 302 A 12 12 0 0 0 278 518 H 262 A 12 12 0 0 0 238 518 H 222 A 12 12 0 0 0 198 518 H 182 A 12 12 0 0 0 158 518 H 142 A 12 12 0 0 0 118 518 H 102 A 12 12 0 0 0 78 518 H 62 A 12 12 0 0 0 38 518 H 10 L 2 510 V 502 A 12 12 0 0 0 2 478 V 462 A 12 12 0 0 0 2 438 V 422 A 12 12 0 0 0 2 398 V 382 A 12 12 0 0 0 2 358 V 342 A 12 12 0 0 0 2 318 V 302 A 12 12 0 0 0 2 278 V 262 A 12 12 0 0 0 2 238 V 222 A 12 12 0 0 0 2 198 V 182 A 12 12 0 0 0 2 158 V 142 A 12 12 0 0 0 2 118 V 102 A 12 12 0 0 0 2 78 V 62 A 12 12 0 0 0 2 38 V 10 Z" fill="#fff" stroke="#888" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+<div id="decor-stamp-inner">
 <header><h2 id="decor-media-title"></h2><button id="decor-media-close" type="button" aria-label="Close media">×</button></header>
-<div id="decor-media-view"></div><p id="decor-media-error" role="status" hidden></p>
+<div id="decor-media-window"><div id="decor-media-view"></div><p id="decor-media-error" role="status" hidden></p></div>
+</div>
+<div id="decor-media-tabs" role="group" aria-label="Media type" hidden>
+<button type="button" data-type="image" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg>PHOTO</button>
+<button type="button" data-type="video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m10 8 6 4-6 4z"/></svg>VIDEO</button>
+</div>
 </dialog>
 <dialog id="cat-home-info" aria-labelledby="cat-home-info-title">
 <header><h1 id="cat-home-info-title">INFO</h1><button id="cat-info-close" type="button" aria-label="Close information">×</button></header>
@@ -112,13 +146,25 @@ const key='home-decoration-layout',api=window.SUY_ADMIN;
 const byId=id=>document.getElementById(id);
 const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),list=byId('decor-list'),size=byId('decor-size'),feedback=byId('decor-feedback');
 const angle=byId('decor-angle'),angleValue=byId('angle-value');
-const mediaFile=byId('decor-media-file'),mediaStatus=byId('decor-media-status'),mediaPreview=byId('decor-media-preview'),mediaRemove=byId('decor-media-remove');
+const mediaPreview=byId('decor-media-preview'),mediaTypes=['image','video'];
+const mediaInputs=Object.fromEntries(mediaTypes.map(type=>[type,{file:byId('decor-'+type+'-file'),status:byId('decor-'+type+'-status'),remove:byId('decor-'+type+'-remove')}]));
+const camera=byId('home-camera'),mediaTabs=byId('decor-media-tabs');
+let cameraBusy=false,viewer=null;
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
 const stagedMedia=new Map();let previewUrl='';
 function cleanMedia(value){
  if(!value||!['image','video'].includes(value.type)||typeof value.url!=='string')return null;
  try{const url=new URL(value.url);if(url.protocol!=='https:')return null;return {type:value.type,url:url.href,name:typeof value.name==='string'?value.name.slice(0,200):''}}catch{return null}
 }
+function normalizeMedia(value){
+ const result={image:null,video:null},legacy=cleanMedia(value);
+ if(legacy)result[legacy.type]=legacy;
+ for(const type of mediaTypes){const item=cleanMedia(value?.[type]);if(item?.type===type)result[type]=item}
+ return result
+}
+const pendingKey=(id,type)=>id+':'+type;
+const hasMedia=(media)=>mediaTypes.some(type=>!!media?.[type]);
+const pendingFor=(id,type)=>stagedMedia.get(pendingKey(id,type));
 function mediaKind(file){
  const ext=file.name.split('.').pop().toLowerCase();
  const types={jpg:['image','image/jpeg'],jpeg:['image','image/jpeg'],png:['image','image/png'],webp:['image','image/webp'],gif:['image','image/gif'],avif:['image','image/avif'],mp4:['video','video/mp4'],webm:['video','video/webm'],mov:['video','video/quicktime']};
@@ -129,22 +175,44 @@ function clearMediaView(){
  const video=mediaView.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load()}
  mediaView.replaceChildren();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}
 }
-function showMedia(id,media,file){
+function renderViewer(type){
+ if(!viewer)return;
  clearMediaView();mediaError.hidden=true;mediaError.textContent='';
- const name=pieces.find(p=>p[0]===id)?.[1]||'Memory';
- byId('decor-media-title').textContent=name;
- if(!media&&!file){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;if(!mediaDialog.open)mediaDialog.showModal();return}
- const type=file?mediaKind(file)?.[0]:media.type;if(!type)return;
- if(file)previewUrl=URL.createObjectURL(file);
+ const entry=viewer.entries[type];viewer.active=type;
+ for(const b of mediaTabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.type===type));
+ if(!entry){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;return}
+ const {media,file}=entry;if(file)previewUrl=URL.createObjectURL(file);
  const element=document.createElement(type==='video'?'video':'img');
- element.addEventListener('error',()=>{mediaError.textContent='This media could not be displayed. Try a different file or browser.';mediaError.hidden=false});
- if(type==='video'){element.controls=true;element.playsInline=true;element.preload='metadata'}else element.alt=name;
- element.src=file?previewUrl:media.url;mediaView.append(element);
+ element.addEventListener('error',()=>{if(!mediaView.contains(element))return;mediaError.textContent='This media could not be displayed. Try a different file or browser.';mediaError.hidden=false});
+ if(type==='video'){element.controls=true;element.playsInline=true;element.preload='metadata'}else element.alt=viewer.name;
+ mediaView.append(element);element.src=file?previewUrl:media.url;
+}
+function showMedia(id,media,preview=false){
+ const name=pieces.find(p=>p[0]===id)?.[1]||'Memory',entries={};
+ for(const type of mediaTypes){const file=preview?pendingFor(id,type):null;const item=media?.[type];if(file||item)entries[type]={file,media:item}}
+ viewer={name,entries,active:null};byId('decor-media-title').textContent=name;
+ mediaTabs.hidden=Object.keys(entries).length<2;
+ renderViewer(entries.image?'image':entries.video?'video':null);
  if(!mediaDialog.open)mediaDialog.showModal();
 }
+function resetCamera(){camera.classList.remove('focusing');camera.style.transform='';cameraBusy=false}
+async function focusMemory(id){
+ if(cameraBusy||mediaDialog.open||draft)return;
+ const target=nodes.get(id);if(!target||target.hidden)return;
+ cameraBusy=true;
+ const scene=camera.getBoundingClientRect(),rect=target.firstElementChild.getBoundingClientRect();
+ const cx=rect.left-scene.left+rect.width/2,cy=rect.top-scene.top+rect.height/2;
+ const zoom=Math.min(3.8,Math.max(1.15,Math.min(scene.width*.56/Math.max(1,rect.width),scene.height*.65/Math.max(1,rect.height))));
+ const dx=scene.width/2-cx*zoom,dy=scene.height/2-cy*zoom;
+ camera.classList.add('focusing');camera.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,660));
+ if(draft){resetCamera();return}
+ try{showMedia(id,saved[id].media)}catch(error){resetCamera();console.warn(error)}
+}
+for(const b of mediaTabs.querySelectorAll('button'))b.onclick=()=>{if(viewer?.entries[b.dataset.type]&&viewer.active!==b.dataset.type)renderViewer(b.dataset.type)};
 byId('decor-media-close').onclick=()=>mediaDialog.close();
 mediaDialog.addEventListener('click',e=>{if(e.target===mediaDialog){const r=mediaDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)mediaDialog.close()}});
-mediaDialog.addEventListener('close',clearMediaView);
+mediaDialog.addEventListener('close',()=>{clearMediaView();viewer=null;resetCamera()});
 const pieces=[
  ['carrier','Cat carrier',.5,.5,76,false,1254,1254],
  ['tower','Cat tower',.15,.45,30,false,311,600],['mat','Star mat',.68,.76,20,false,520,319],
@@ -163,7 +231,7 @@ function layout(data){
  const result={};
  for(const [id,,x,y,w,show] of pieces){
  const p=data?.[id]||{},num=(v,d,lo,hi)=>Number.isFinite(v)?clamp(v,lo,hi):d;
- result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,maxSize(id)),angle:num(p.angle,0,-180,180),show:typeof p.show==='boolean'?p.show:show,media:cleanMedia(p.media)}
+ result[id]={x:num(p.x,x,0,1),y:num(p.y,y,0,1),w:num(p.w,w,4,maxSize(id)),angle:num(p.angle,0,-180,180),show:typeof p.show==='boolean'?p.show:show,media:normalizeMedia(p.media)}
  }return result
 }
 function paint(){
@@ -177,18 +245,18 @@ function paint(){
  el.hidden=!p.show;
  const selected=!!draft&&selectedId===id;
  el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
- const clickable=!draft&&p.show;el.classList.toggle('visitor-interactive',clickable);el.classList.toggle('has-media',clickable&&!!p.media);
+ const clickable=!draft&&p.show;el.classList.toggle('visitor-interactive',clickable);el.classList.toggle('has-media',clickable&&hasMedia(p.media));
  if(clickable){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','View '+pieces.find(piece=>piece[0]===id)[1]+' memory');el.setAttribute('aria-haspopup','dialog')}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');el.removeAttribute('aria-haspopup')}
  }
  layer.classList.toggle('editing',!!draft&&!busy);
- if(draft){angle.value=draft[selectedId].angle;angleValue.textContent=angle.value+'°';size.max=maxSize(selectedId);size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show;button.title=stagedMedia.has(id)||draft[id].media?'Media attached':''}}
+ if(draft){angle.value=draft[selectedId].angle;angleValue.textContent=angle.value+'°';size.max=maxSize(selectedId);size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show;button.title=mediaTypes.some(type=>pendingFor(id,type))||hasMedia(draft[id].media)?'Media attached':''}}
  panel.hidden=!draft||collapsed;open.hidden=!admin||!!draft&&!collapsed;open.disabled=!ready;
  for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy;
- const pending=stagedMedia.get(selectedId),media=draft?.[selectedId]?.media;
- mediaStatus.textContent=pending?'Selected · '+pending.name:media?(media.type==='video'?'Video · ':'Photo · ')+(media.name||'Saved'):'No media attached';
- mediaPreview.disabled=mediaRemove.disabled=busy||!(pending||media)
+ let any=false;
+ for(const type of mediaTypes){const controls=mediaInputs[type],pending=pendingFor(selectedId,type),media=draft?.[selectedId]?.media?.[type];controls.status.textContent=pending?'Selected · '+pending.name:media?(media.name||'Saved'):'Not attached';controls.remove.disabled=busy||!(pending||media);any=any||!!(pending||media)}
+ mediaPreview.disabled=busy||!any
 }
-function cancel(){drag=null;draft=null;stagedMedia.clear();mediaFile.value='';feedback.textContent='';paint()}
+function cancel(){drag=null;draft=null;stagedMedia.clear();for(const type of mediaTypes)mediaInputs[type].file.value='';feedback.textContent='';paint()}
 document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!admin)cancel();else paint()});
 try{
  const readArt=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Artwork unavailable');return r.json()};
@@ -208,25 +276,28 @@ try{
  el.className='home-ornament';el.dataset.piece=id;handle.className='resize-ornament';handle.hidden=true;
  const hit=img.firstElementChild.cloneNode(true);hit.setAttribute('class','ornament-hit');img.append(hit);
  el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el);
- const activate=()=>{if(!draft&&saved[id]?.show)showMedia(id,saved[id].media)};
+ const activate=()=>{if(!draft&&saved[id]?.show)focusMemory(id)};
  el.addEventListener('click',e=>{if(!draft){e.stopPropagation();activate()}});el.addEventListener('keydown',e=>{if(!draft&&saved[id]?.show&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}})
  }
  saved=layout(data?.items);revision=data?.revision||'';ready=true;admin=!!window.SUY_IS_ADMIN;paint()
 }catch(e){open.title=e.message;console.warn(e);return}
 new ResizeObserver(paint).observe(layer);
-open.onclick=()=>{if(!admin)return;collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
+open.onclick=()=>{if(!admin||cameraBusy)return;collapsed=false;if(!draft)draft=structuredClone(saved);feedback.textContent='';paint()};
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
 angle.oninput=()=>{draft[selectedId].angle=Number(angle.value);paint()};
 size.oninput=()=>{draft[selectedId].w=Number(size.value);paint()};
-mediaFile.onchange=()=>{
- const file=mediaFile.files?.[0];mediaFile.value='';if(!draft||busy||!file)return;
- const kind=mediaKind(file);
- if(!kind){feedback.textContent='Choose JPG, PNG, WEBP, GIF, AVIF, MP4, WEBM or MOV.';return}
- if(!file.size||file.size>50*1024*1024){feedback.textContent='Choose a non-empty file up to 50 MB.';return}
- stagedMedia.set(selectedId,file);feedback.textContent='Media selected. Save to publish.';paint()
-};
-mediaPreview.onclick=()=>{if(draft&&!busy)showMedia(selectedId,draft[selectedId].media,stagedMedia.get(selectedId))};
-mediaRemove.onclick=()=>{if(!draft||busy)return;stagedMedia.delete(selectedId);draft[selectedId].media=null;feedback.textContent='Media removed from this element. Save to publish.';paint()};
+for(const type of mediaTypes){
+ const controls=mediaInputs[type];
+ controls.file.onchange=()=>{
+  const file=controls.file.files?.[0];controls.file.value='';if(!draft||busy||!file)return;
+  const kind=mediaKind(file);
+  if(!kind||kind[0]!==type){feedback.textContent=type==='image'?'Choose JPG, PNG, WEBP, GIF or AVIF.':'Choose MP4, WEBM or MOV.';return}
+  if(!file.size||file.size>50*1024*1024){feedback.textContent='Choose a non-empty file up to 50 MB.';return}
+  stagedMedia.set(pendingKey(selectedId,type),file);feedback.textContent='Media selected. Save to publish.';paint()
+ };
+ controls.remove.onclick=()=>{if(!draft||busy)return;stagedMedia.delete(pendingKey(selectedId,type));draft[selectedId].media[type]=null;feedback.textContent='Media removed. Save to publish.';paint()};
+}
+mediaPreview.onclick=()=>{if(draft&&!busy)showMedia(selectedId,draft[selectedId].media,true)};
 layer.onpointerdown=e=>{
  const el=e.target.closest('.home-ornament');if(!el||!draft||busy||drag||e.button!==0)return;
  const id=selectedId=el.dataset.piece;paint();
@@ -249,14 +320,15 @@ byId('decor-save').onclick=async()=>{
  const latest=await api.loadContent(key);
  if((latest?.revision||'')!==revision)throw Error('Layout changed in another tab. Reload before saving.');
  const editingDraft=draft;
- for(const [id,file] of [...stagedMedia]){
+ for(const [slot,file] of [...stagedMedia]){
+   const [id,slotType]=slot.split(':');
    if(!draft||draft!==editingDraft)throw Error('Editing session ended.');
    feedback.textContent='Uploading '+(pieces.find(p=>p[0]===id)?.[1]||id)+'…';
    const [type,mime]=mediaKind(file);
    const uploadFile=file.type===mime?file:new File([file],file.name,{type:mime});
    const url=await api.uploadPublic(uploadFile,'home-ornaments/'+id);
    if(!draft||draft!==editingDraft)throw Error('Editing session ended.');
-   draft[id].media={type,url,name:file.name};stagedMedia.delete(id);
+   draft[id].media[slotType]={type,url,name:file.name};stagedMedia.delete(slot);
  }
  if(!draft||draft!==editingDraft||!await api.isAdmin())throw Error('Admin login required.');
  const beforePublish=await api.loadContent(key);
