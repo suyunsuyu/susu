@@ -9,32 +9,39 @@
   <link rel="stylesheet" href="fonts.css?v=20261006-chisuga">
   <link rel="stylesheet" href="guestbook-light.css?v=1-white">
 <link rel="icon" type="image/png" href="assets/site-cat-icon.png?v=20261013"><link rel="stylesheet" href="site-identity.css?v=1"><style>
-/* Fine gray centerlines, matching the homepage ornament drawings. */
-.guestbook-light .full-scene-drawing{min-height:0!important;aspect-ratio:520/350;display:block;max-width:980px;width:100%;position:relative}
-.guestbook-light .guest-scene-image{display:block;width:100%;height:100%;margin:0;overflow:visible;mix-blend-mode:normal;pointer-events:none}
-.guestbook-light .guest-scene-image path,.guestbook-light .guest-scene-image ellipse,.guestbook-light .guest-scene-image circle{fill:none;stroke:#999;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.guestbook-light .sketch-kibble-layer{left:11%;width:42%;top:48%;height:22%}
-.guestbook-light .sketch-kibble{width:calc(clamp(29px,4.5vw,62px) * var(--s));height:calc(clamp(18px,2.8vw,38px) * var(--s))}
-.guestbook-light .kibble-v1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 52'%3E%3Cpath d='M10 25 C13 13,27 7,42 10 C52 6,66 10,73 18 C77 25,75 34,66 40 C55 46,38 45,28 42 C16 42,7 34,10 25 Z' fill='white' stroke='%23999' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 27 C31 25,35 27,41 25' fill='none' stroke='%23999' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
-.guestbook-light .kibble-v2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 52'%3E%3Cpath d='M9 29 C8 17,20 10,33 13 C45 7,59 7,70 17 C77 24,75 35,63 40 C55 45,40 45,28 42 C15 41,10 37,9 29 Z' fill='white' stroke='%23999' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M48 23 C54 21,59 24,63 22' fill='none' stroke='%23999' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
-.guestbook-light .kibble-v3{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 52'%3E%3Cpath d='M12 24 C15 12,29 9,39 12 C47 8,61 10,69 18 C74 24,74 33,67 39 C58 46,42 44,33 41 C22 44,9 36,12 24 Z' fill='white' stroke='%23999' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 21 C24 19,30 21,34 19' fill='none' stroke='%23999' stroke-width='1.25' stroke-linecap='round'/%3E%3Cpath d='M43 30 C48 28,54 31,59 29' fill='none' stroke='%23999' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
-.guestbook-light .kibble-v4{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 52'%3E%3Cpath d='M11 27 C11 15,24 9,36 11 C47 7,63 10,71 20 C75 28,72 37,60 41 C49 45,36 45,25 41 C17 41,11 34,11 27 Z' fill='white' stroke='%23999' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M28 31 C34 30,39 32,44 30' fill='none' stroke='%23999' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
-.guestbook-light .bowl-count{left:18%;bottom:2%}
-.guestbook-light .bowl-hint{left:10%;top:34%;color:#999}
-.guestbook-light .empty-bowl-note{left:32%;top:60%;font-size:9px;color:#999}
-.guestbook-light #message-form[data-food-bag]{border:0;padding:0;text-align:left;width:min(100%,320px);margin:0 auto}
-.guestbook-light .guest-note-entry{display:flex;flex-direction:column;gap:14px;align-items:flex-end;width:100%}
-.guestbook-light #message-form #message-body{position:static;display:block;width:100%;height:130px;min-height:100px;padding:10px 0;resize:vertical;overflow:auto;border:0;border-bottom:1px solid #c9c9c9;border-radius:0;background:transparent;color:#666;font:inherit;font-size:16px;line-height:1.65}
-.guestbook-light #message-body::placeholder{color:#aaa;opacity:1}
-.guestbook-light #feed-bowl{position:static;transform:none;border:0;border-bottom:1px solid #aaa;border-radius:0;background:#fff;color:#777;padding:4px 0;min-height:32px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
-.guestbook-light #feed-bowl:hover{color:#444;border-color:#666}
+/* A rope of memories: the original drawing, with individual hanging charms. */
+.guestbook-light .guest-experience{display:flex!important;flex-direction:column;gap:22px!important;align-items:center}
+.guestbook-light .full-scene-drawing{position:relative;display:block;min-height:0!important;max-width:1120px;width:100%;aspect-ratio:855/550;margin:0 auto}
+.guestbook-light .guest-scene-image{display:block;width:100%;height:100%;margin:0;pointer-events:none;overflow:visible}
+.guestbook-light .guest-scene-image path{fill:none;stroke:#999;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.guestbook-light .sketch-kibble-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.guestbook-light .sketch-kibble-layer .rope-toy{position:absolute;left:var(--toy-x);top:var(--toy-y);width:var(--toy-w);height:auto;aspect-ratio:var(--toy-aspect);transform:translateX(-50%);transform-origin:50% 0;display:block;background:none!important;border:0;padding:0;cursor:pointer;pointer-events:auto;filter:none!important;animation:none}
+.guestbook-light .rope-toy svg{display:block;width:100%;height:100%;overflow:visible}
+.guestbook-light .rope-toy svg path,.guestbook-light .rope-toy svg circle,.guestbook-light .rope-toy svg ellipse{fill:none;stroke:#999;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.guestbook-light .rope-toy:hover svg path,.guestbook-light .rope-toy:hover svg circle,.guestbook-light .rope-toy:hover svg ellipse{stroke:#666}
+.guestbook-light .rope-toy:hover{animation:toy-sway 1s ease-in-out infinite alternate}
+.guestbook-light .rope-toy.new-toy{animation:toy-arrive .8s cubic-bezier(.2,.7,.3,1) both}
+.guestbook-light .rope-toy[hidden]{display:none!important}
+@keyframes toy-sway{from{transform:translateX(-50%) rotate(-4deg)}to{transform:translateX(-50%) rotate(4deg)}}
+@keyframes toy-arrive{from{opacity:0;transform:translateX(-50%) scaleY(.2) rotate(-9deg)}to{opacity:1;transform:translateX(-50%) scaleY(1) rotate(0)}}
+.guestbook-light .empty-bowl-note{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);width:100%;text-align:center;font-size:11px;color:#999}
+.guestbook-light .bowl-count{position:static;text-align:center;color:#999;font-size:10px}
+#rope-pages{display:flex;justify-content:center;align-items:center;gap:12px;color:#999;font-size:11px;margin:4px 0 0}
+#rope-pages[hidden]{display:none!important}
+#rope-pages button{padding:3px 8px;border:0;background:white;color:#777;cursor:pointer}
+#rope-pages button:disabled{opacity:.3;cursor:default}
+.guestbook-light .guest-form-card{width:min(100%,420px);max-width:none;margin:0 auto}
+.guestbook-light #message-form[data-food-bag]{border:0;padding:0;width:100%;text-align:left}
+.guestbook-light .guest-note-entry{display:flex;flex-direction:column;gap:10px;align-items:flex-end;width:100%}
+.guestbook-light #message-form #message-body{position:static;display:block;width:100%;height:92px;min-height:80px;padding:10px 0;resize:vertical;border:0;border-bottom:1px solid #ccc;border-radius:0;background:transparent;color:#666;font:inherit;font-size:16px;line-height:1.65}
+.guestbook-light #message-body::placeholder{color:#aaa}
+.guestbook-light #feed-bowl{position:static;border:0;border-bottom:1px solid #aaa;background:#fff;color:#777;padding:4px 0;min-height:32px;cursor:pointer;font:inherit;white-space:nowrap}
 #feed-bowl:disabled{opacity:.5}
 #form-status{min-height:1.5em}
-.guestbook-light #message-manage{display:block;margin:30px auto 0}
+.guestbook-light #message-manage{display:block;margin:14px auto 0}
 .guestbook-light #message-manage[hidden]{display:none!important}
-.flying-kibble{pointer-events:none;position:absolute;z-index:1000;box-sizing:border-box;width:25px;height:16px;border:1px solid #999;border-radius:52% 46% 48% 44%;background:#fff}
-.flying-kibble::after{content:"";position:absolute;left:25%;top:45%;width:44%;border-top:1px solid #999;border-radius:60%}
-@media(max-width:760px){.guestbook-light .full-scene-drawing{min-height:0!important}.guestbook-light #message-form[data-food-bag]{width:min(100%,320px)}.guestbook-light #message-form #message-body{height:95px}.guestbook-light .empty-bowl-note{font-size:7px;width:110px}}
+@media(max-width:760px){.guestbook-light .guest-experience{gap:16px!important}.guestbook-light .full-scene-drawing{min-height:0!important}.guestbook-light #message-form #message-body{height:80px}.guestbook-light .empty-bowl-note{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.guestbook-light .rope-toy,.guestbook-light .rope-toy:hover,.guestbook-light .rope-toy.new-toy{animation:none!important}}
 </style></head>
 <body class="guestbook-light"><a class="site-home-link" href="index.html" aria-label="Back to home" title="Back to home"><img src="assets/site-cat.svg?v=20261102" width="30" height="30" alt=""><span>HOME</span></a>
   <header>
@@ -44,41 +51,24 @@
 
   <main class="page guestbook-page">
     <div class="guestbook-intro">
-      <p class="kicker">GUESTBOOK / CAT FOOD</p>
-      <p data-pe-multiline="true">Leave a note. Every public message becomes one hand-drawn piece of cat food in the bowl. Click a grain to read what someone left behind.</p>
+      <p class="kicker">GUESTBOOK / TOY ROPE</p>
+      <p data-pe-multiline="true">Leave a note, hang a little toy. Click any hanging charm to read its message.</p>
     </div>
 
     <section class="guest-experience">
       <div class="cat-feeding-scene full-scene-drawing">
-        <svg class="guest-scene-image" viewBox="0 0 520 350" role="img" aria-label="Hand-drawn cat wearing sunglasses beside a bowl" xmlns="http://www.w3.org/2000/svg">
-          <!-- Food bowl, traced as single centerlines. -->
-          <path d="M48 180 C29 191 31 221 24 248 Q21 260 23 278 C29 296 93 311 158 314 C228 316 293 301 302 285 Q306 274 299 248 L282 202 Q275 182 256 177"/>
-          <path d="M185 166 Q161 158 129 163 C90 165 52 175 54 198 Q56 222 102 237 C145 249 211 247 244 234 Q272 222 268 200 Q266 185 245 178"/>
-          <path d="M55 178 Q77 164 103 164 M157 164 L185 166"/>
-          <!-- Cat, sunglasses, open mouth and stripes. -->
-          <path d="M240 74 Q237 84 240 104 Q238 117 247 126 Q258 144 283 145 L326 142 Q351 138 362 122 Q369 108 364 96 L358 73 L358 44 Q358 38 352 44 L324 73 Q302 65 281 69 Q276 51 270 40 Q266 32 262 43 L252 66"/>
-          <path d="M240 88 L260 92 Q276 86 292 93 L299 97 Q304 90 315 91 L341 87 L362 93 M240 105 Q253 110 268 106 M345 108 L365 105"/>
-          <path d="M260 93 Q258 107 268 109 L286 108 Q295 105 295 96 Q279 90 260 93 Z M315 92 Q309 99 315 107 Q326 111 337 107 Q344 103 343 92 Z M295 99 Q306 96 313 99"/>
-          <path d="M267 98 Q276 95 286 98 M269 103 L283 103 M318 97 L337 95 M320 102 L332 102"/>
-          <path d="M299 109 Q305 106 310 110 Q312 115 305 118 Q299 117 299 109 Z M305 118 L305 124 M284 120 Q295 119 302 126 Q307 118 318 121 M286 123 Q282 141 297 142 L311 142 Q325 140 323 123 M289 126 L294 134 L299 125 M309 126 L314 133 L319 125 M295 141 Q305 133 313 141"/>
-          <path d="M241 115 L283 115 M255 129 L282 121 M328 116 L364 116 M325 125 L350 134 M327 121 L358 121"/>
-          <!-- Reclining body and outstretched paw. -->
-          <path d="M365 115 Q377 139 403 143 Q439 147 494 149"/>
-          <path d="M346 141 Q354 155 358 168 Q361 181 344 177 L263 159 Q227 150 205 152 Q197 150 191 156 L183 170 Q182 177 190 179 Q195 177 199 171 L209 172"/>
-          <path d="M206 172 Q240 173 271 181 Q312 193 337 194 Q354 194 378 180 L376 200 Q372 220 358 237 L340 262 Q333 274 343 280 Q354 288 364 279 L382 253 Q392 239 399 207 Q407 200 414 205 Q446 209 475 219 Q486 225 484 238 L482 262 Q483 273 491 271 L496 263"/>
-          <path d="M432 145 Q436 158 430 173 L422 185 Q441 172 445 151 M450 147 Q455 163 446 183 M457 147 Q466 165 464 177 L476 154 M478 149 Q482 160 480 166"/>
-        </svg>
+        <svg class="guest-scene-image" viewBox="0 0 855 550" role="img" aria-label="Cat resting on a chair above a curved rope" xmlns="http://www.w3.org/2000/svg"><path d="M474,245 457,251M474,245 481,288 488,310M474,245 488,232 494,230 510,213 518,194 518,182 526,152 543,133 551,113 550,78 540,51 521,30 502,17 491,14M450,204 437,202 436,198M450,204 449,194M384,239 391,244 400,246M384,239 377,240M412,179 406,156M384,234 393,232M384,234 360,232 352,226 352,223M461,189 476,182M461,189 459,170M461,189 449,193M449,193 444,178M426,232 439,230 449,222 450,206M426,232 426,252M426,232 408,234M337,166 343,177 346,210M340,154 336,152 337,117 340,117 350,127 362,145 378,145 398,137M774,114 691,185 639,221 609,248 552,284 508,305 488,310M393,232 394,228 406,218 419,200M393,232 408,234M346,210 397,199M426,252 457,251M426,252 422,320M488,310 483,313 466,315M373,188 370,164M444,178 430,186 421,196 420,200M346,211 350,223M346,211 327,214M398,129 398,137M398,129 384,126 373,128 364,134M398,129 399,114 404,112 433,148 444,176M314,230 332,236 377,240M314,230 313,264 304,276 295,276 287,269 283,259 285,215M314,230 315,207 322,201 329,200M456,131 466,133 472,138 475,156M456,131 443,131M456,131 454,125 445,116 435,109 426,106M475,156 470,157 468,162 459,170M475,156 476,182M408,234 407,277 397,313 397,321M444,176 459,170M352,223 419,200M397,321 398,327 402,332 415,333 420,328 422,320M397,321 285,322 235,317 161,304 128,295 96,282 60,263 50,256 44,248M489,214 450,206M285,215 276,213 261,201 258,193 260,183 267,174 308,161 318,148M285,215 294,194 314,178M329,146 316,161M321,132 319,124 305,115 294,103 289,88 287,66 296,48 324,17 332,14 355,14M486,180 476,182M449,194 436,198M422,320 456,318 466,315M457,251 458,284 466,315M405,92 426,106M405,92 399,92 382,86 356,85 345,88 329,103 323,103 320,99 326,89 329,78 336,72 345,69 360,69 381,74 396,82M505,162 484,161M420,200 436,198M426,106 430,114 441,125 443,131M350,223 340,228"/><circle cx="419" cy="200" r="9.5" fill="#aaa"/></svg>
         <div id="kibble-layer" class="kibble-layer sketch-kibble-layer" aria-label="Guestbook messages"></div>
-        <div id="empty-bowl-note" class="empty-bowl-note" data-pe-multiline="true">THE BOWL IS EMPTY.<br>LEAVE THE FIRST CAT FOOD.</div>
-        <div id="bowl-count" class="bowl-count">0 CAT FOOD</div>
-        <div class="bowl-hint" data-pe-multiline="true">CLICK A GRAIN<br>TO READ A MESSAGE ↗</div>
+        <div id="empty-bowl-note" class="empty-bowl-note" data-pe-multiline="true">HANG THE FIRST LITTLE TOY.</div>
+        
       </div>
 
+      <div id="rope-controls"><div id="bowl-count" class="bowl-count">0 TOYS</div><div id="rope-pages" hidden><button id="rope-prev" type="button" aria-label="Previous toys">←</button><span id="rope-page-label"></span><button id="rope-next" type="button" aria-label="Next toys">→</button></div></div>
       <div class="guest-form-card">
         <form id="message-form" data-food-bag>
           <div class="guest-note-entry">
             <textarea id="message-body" maxlength="800" required aria-label="Public guestbook message" placeholder="Leave a public note…"></textarea>
-            <button type="submit" id="feed-bowl" disabled>Feed the bowl ↗</button>
+            <button type="submit" id="feed-bowl" disabled>Hang a toy ↗</button>
           </div>
           <p id="form-status" role="status"></p>
           <button id="message-manage" class="message-manage" type="button" data-admin-only hidden><span class="pe-editable-label">MANAGE MESSAGES →</span></button>
@@ -120,27 +110,86 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20260818-imgfix2"></script><script src="app.js?v=food-bag1"></script>
   <script src="supabase-site.js?v=food-bag1"></script><script src="saved-layouts.js?v=20260818-imgfix2"></script><script src="page-editor.js?v=20260902-homeedit4"></script>
 <script src="boot-ready.js?v=20260818-imgfix2"></script><script src="site-fonts.js?v=4-dark"></script><script>
-document.querySelector('#message-form').addEventListener('guestbook-saved', () => {
-  const trigger = document.querySelector('#feed-bowl');
-  const bowl = document.querySelector('#kibble-layer');
-  if (!trigger || !bowl || !trigger.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const a = trigger.getBoundingClientRect(), b = bowl.getBoundingClientRect();
-  const x = a.left + a.width * .5, y = a.top + a.height * .5;
-  const dx = b.left + b.width * .52 - x, dy = b.top + b.height * .5 - y;
-  trigger.animate([{opacity:1},{opacity:.45,offset:.32},{opacity:1}],{duration:400,easing:'ease-in-out'});
-  const grain = document.createElement('i');
-  grain.className = 'flying-kibble';
-  grain.setAttribute('aria-hidden','true');
-  grain.style.left = x + scrollX - 12 + 'px';
-  grain.style.top = y + scrollY - 8 + 'px';
-  document.body.append(grain);
-  const flight = grain.animate(Array.from({length:25}, (_,i) => {
-    const t = i / 24;
-    const lift = Math.min(180, Math.max(72, Math.abs(dx) * .24, -dy * .55));
-    return {transform:'translate(' + dx*t + 'px,' + (dy*t - 4*lift*t*(1-t)) + 'px) rotate(' + (t*300-12) + 'deg)'};
-  }),{duration:880,delay:90,fill:'both',easing:'ease-in'});
-  flight.finished.catch(() => {}).finally(() => grain.remove());
-});
+(()=> {
+ const layer=document.getElementById('kibble-layer'), count=document.getElementById('bowl-count'), pages=document.getElementById('rope-pages'), prev=document.getElementById('rope-prev'),next=document.getElementById('rope-next'),pageLabel=document.getElementById('rope-page-label');
+ // The 28 line-art charms are modeled on the four-by-seven reference sheet.
+ const p=d=>'<path d="'+d+'"/>',c=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>',e=(x,y,rx,ry)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/>';
+ const eyes=(x=50,y=15,r=6)=>c(x-r,y,r)+c(x+r,y,r)+c(x-r,y,1.5)+c(x+r,y,1.5);
+ const antenna=p('M45 18 Q41 9 37 5 M55 18 Q59 9 63 5')+c(36,4,3)+c(64,4,3);
+ const bee=e(50,40,16,25)+p('M35 31 Q50 38 65 31 M34 42 Q50 49 66 42 M38 55 Q50 60 62 55');
+ const wing=p('M35 30 C13 13 1 23 7 37 Q16 48 35 39 M65 30 C87 13 99 23 93 37 Q84 48 65 39');
+ const feath=p('M36 28 Q19 17 5 30 L13 33 Q5 38 4 43 L15 41 L9 50 L20 47 L17 57 Q29 55 38 41 M64 28 Q81 17 95 30 L87 33 Q95 38 96 43 L85 41 L91 50 L80 47 L83 57 Q71 55 62 41');
+ const fuzz=p('M50 22 Q35 20 33 30 L29 33 32 37 29 41 32 45 30 49 35 51 35 57 41 56 45 61 50 58 55 61 59 56 65 57 65 51 70 49 68 45 71 41 68 37 71 33 67 30 Q65 20 50 22 Z');
+ const legs=p('M37 46 Q24 50 20 65 M43 58 Q35 65 34 75 M63 46 Q76 50 80 65 M57 58 Q65 65 66 75');
+ const butterfly=p('M48 37 C23 3 0 14 11 34 Q22 51 44 46 M48 44 C23 43 9 55 20 69 Q33 76 48 54 M52 37 C77 3 100 14 89 34 Q78 51 56 46 M52 44 C77 43 91 55 80 69 Q67 76 52 54')+e(50,45,4,17);
+ const bird=p('M24 27 Q22 11 39 10 Q52 9 62 21 Q74 30 85 29 Q76 46 54 45 Q30 45 24 27 Z M24 24 L15 27 L24 30 M40 28 Q49 39 66 34')+c(36,21,1.7);
+ const tailA=p('M59 43 Q84 50 90 76 Q75 72 62 55 M64 43 Q91 49 97 70 Q82 67 70 52');
+ const tailB=p('M59 43 Q68 66 84 76 M64 43 Q86 56 92 76 M69 42 Q94 51 99 68');
+ const dragon=eyes(50,17,7)+e(50,42,6,19)+p('M50 61 L50 75 M45 35 H55 M44 43 H56 M45 51 H55 M44 28 C22 11 2 20 8 30 Q21 40 44 33 M44 36 C20 30 3 43 12 50 Q27 54 44 41 M56 28 C78 11 98 20 92 30 Q79 40 56 33 M56 36 C80 30 97 43 88 50 Q73 54 56 41');
+ const charms=[
+ antenna+eyes(50,20,5)+bee+wing+legs,
+ eyes(50,19,7)+feath+fuzz,
+ eyes(50,19,9)+feath+fuzz,
+ antenna+c(50,31,14)+feath+legs,
+ eyes(50,16,6)+e(50,36,11,17)+p('M43 24 Q14 34 10 70 Q37 61 46 43 M57 24 Q86 34 90 70 Q63 61 54 43 M44 47 Q31 65 34 76 M50 53 V76 M56 47 Q69 65 66 76'),
+ e(50,31,18,23)+p('M34 20 Q50 27 66 20 M32 31 Q50 38 68 31 M36 43 Q50 49 64 43 M32 26 Q18 23 11 38 M32 36 Q17 34 10 50 M35 48 Q20 45 17 63 M68 26 Q82 23 89 38 M68 36 Q83 34 90 50 M65 48 Q80 45 83 63')+eyes(50,58,6),
+ p('M47 30 C18 -3 1 20 22 38 L44 43 M53 30 C82 -3 99 20 78 38 L56 43 M44 43 C8 45 19 76 43 61 L48 48 M56 43 C92 45 81 76 57 61 L52 48 M47 48 L38 72 M53 48 L62 72')+e(50,39,7,10)+c(36,74,5)+c(64,74,5),
+ antenna+e(50,42,23,29)+p('M50 14 V71')+[37,63].map(x=>[28,43,57].map(y=>c(x,y,4.5)).join('')).join(''),
+ antenna+bee+wing,
+ e(50,18,11,14)+eyes(50,22,4)+feath+p('M46 30 L28 73 M49 30 L42 77 M53 30 L58 77 M56 30 L75 73'),
+ antenna+butterfly+c(23,25,4)+c(77,25,4)+c(30,57,3)+c(70,57,3),
+ antenna+eyes(50,20,8)+wing+fuzz,
+ c(50,13,8)+p('M48 21 Q23 23 10 58 Q28 56 47 30 Q25 60 23 70 Q44 66 50 30 Q50 69 66 72 Q77 59 56 30 Q82 60 93 59 Q88 32 53 21'),
+ e(50,31,6,13)+p('M46 28 C15 1 5 18 24 31 C5 49 22 56 46 37 M54 28 C85 1 95 18 76 31 C95 49 78 56 54 37 M46 43 Q38 63 20 76 M49 43 Q44 66 37 78 M52 43 Q55 65 63 78 M55 43 Q64 65 80 76'),
+ antenna+butterfly+feath,
+ eyes(50,17,7)+wing+e(50,36,11,12)+p('M43 44 L23 75 M47 46 L37 79 M53 46 L62 79 M57 44 L77 75'),
+ bird+tailA,
+ bird+tailB,
+ bird+tailB+c(51,25,3)+c(58,32,3)+c(66,25,3),
+ p('M28 31 Q16 42 13 65 M29 31 Q23 24 29 18 Q34 14 39 20 M43 22 Q56 1 70 4 L65 12 Q82 3 91 13 Q80 27 62 31 M46 31 Q60 23 69 32 L72 37 Q86 38 86 49 Q84 60 76 59 Q68 68 58 56 Q47 58 41 46')+c(39,27,9)+c(28,30,5),
+ antenna+e(50,39,19,26)+p('M50 16 Q39 35 38 61 M50 16 Q61 35 62 61 M34 28 Q22 31 17 43 M31 40 Q18 43 14 54 M35 55 Q23 59 19 69 M66 28 Q78 31 83 43 M69 40 Q82 43 86 54 M65 55 Q77 59 81 69'),
+ eyes(50,17,6)+p('M44 23 C17 13 7 41 24 51 Q38 53 49 29 M56 23 C83 13 93 41 76 51 Q62 53 51 29 M25 27 L40 42 M18 35 L32 48 M26 46 L42 29 M75 27 L60 42 M82 35 L68 48 M74 46 L58 29 M45 47 Q38 64 50 77 Q62 64 55 47'),
+ eyes(50,17,8)+e(50,37,16,19)+feath+p('M43 55 Q24 66 36 78 Q46 72 50 56 M57 55 Q76 66 64 78 Q54 72 50 56'),
+ p('M32 19 L30 8 L42 14 Q50 10 58 14 L70 8 L68 19 Q79 39 67 61 L60 59 56 65 50 62 44 65 40 59 33 61 Q21 39 32 19 Z')+eyes(50,29,11)+p('M46 39 L50 45 L54 39 M30 34 Q17 40 15 60 Q25 60 33 48 M70 34 Q83 40 85 60 Q75 60 67 48'),
+ eyes(50,15,6)+e(50,39,5,20)+p('M45 22 Q18 35 18 59 Q27 75 46 37 M55 22 Q82 35 82 59 Q73 75 54 37 M46 32 H54 M45 40 H55 M46 48 H54 M50 59 L47 68 L50 75 L53 68 Z'),
+ antenna+butterfly+p('M46 55 Q29 66 31 76 M54 55 Q71 66 69 76'),
+ dragon,
+ eyes(50,15,6)+p('M45 22 Q19 40 16 64 L22 71 29 68 35 73 Q46 57 50 25 M55 22 Q81 40 84 64 L78 71 71 68 65 73 Q54 57 50 25 M34 41 L26 62 M66 41 L74 62')
+ ];
+ const rope=[[44,248],[60,263],[96,282],[128,295],[161,304],[235,317],[285,322],[397,321],[422,320],[466,315],[488,310],[508,305],[552,284],[609,248],[639,221],[691,185],[774,114]];
+ function ropeY(x){for(let i=1;i<rope.length;i++){const [a,b]=rope[i-1],[c,d]=rope[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return rope[rope.length-1][1]}
+ let current=0,animateNew=false,known=new WeakSet(),lastButtons=[];
+ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+ function layout(){
+  const buttons=Array.from(layer.querySelectorAll('button.kibble'));
+  const mobile=layer.clientWidth<620,slots=mobile?[100,205,310,540,650,748]:[70,125,180,235,290,345,510,560,610,660,710,760],n=slots.length;
+  const total=Math.max(1,Math.ceil(buttons.length/n));current=Math.min(current,total-1);
+  for(let i=0;i<buttons.length;i++){
+   const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
+   const charm=seed%charms.length,len=24+((seed>>>8)%78),x=slots[i%n],y=ropeY(x),width=mobile?84:69,height=len+78;
+   btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
+   btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-aspect','100 / '+height);
+   if(!known.has(btn)){
+    const string='M50 0 C38 '+len*.20+' 62 '+len*.24+' 50 '+len*.44+' S39 '+len*.73+' 50 '+len;
+    btn.innerHTML='<svg viewBox="0 0 100 '+height+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+p(string)+'<g transform="translate(0 '+len+')">'+charms[charm]+'</g></svg>';
+    known.add(btn);if(animateNew&&i===0){btn.classList.add('new-toy');setTimeout(()=>btn.classList.remove('new-toy'),1000)}
+   }
+  }
+  if(buttons.length!==lastButtons.length||buttons.some((b,i)=>b!==lastButtons[i])){lastButtons=buttons;animateNew=false}
+  count.textContent=buttons.length+(buttons.length===1?' TOY':' TOYS');
+  pages.hidden=total<=1;pageLabel.textContent=(current+1)+' / '+total;prev.disabled=current===0;next.disabled=current>=total-1;
+ }
+ prev.onclick=()=>{current=Math.max(0,current-1);layout()};next.onclick=()=>{current++;layout()};
+ // The existing Supabase renderer owns the buttons and their message handlers.
+ // Watch only direct children; replacing their visual content never retriggers this observer.
+ new MutationObserver(layout).observe(layer,{childList:true});
+ new MutationObserver(()=>{const n=layer.querySelectorAll('button.kibble').length,t=n+(n===1?' TOY':' TOYS');if(count.textContent!==t)count.textContent=t}).observe(count,{childList:true,characterData:true,subtree:true});
+ new ResizeObserver(layout).observe(layer);
+ document.getElementById('message-form').addEventListener('guestbook-saved',()=>{animateNew=true;current=0});
+ const dialog=document.getElementById('message-dialog'),index=document.getElementById('message-dialog-index');
+ new MutationObserver(()=>{const t=index.textContent.replace('CAT FOOD','TOY');if(index.textContent!==t)index.textContent=t}).observe(index,{childList:true,characterData:true,subtree:true});
+ layout();
+})();
 </script></body>
 </html>
 
