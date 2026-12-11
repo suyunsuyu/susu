@@ -162,15 +162,16 @@
  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
  function layout(){
   const buttons=Array.from(layer.querySelectorAll('button.kibble'));
-  const mobile=layer.clientWidth<620,slots=mobile?[100,205,310,540,650,748]:[70,125,180,235,290,345,510,560,610,660,710,760],n=slots.length;
+  const mobile=layer.clientWidth<620,slots=mobile?[205,650,100,748,310,540]:[235,610,125,710,345,510,70,760,180,660,290,560],n=slots.length;
   const total=Math.max(1,Math.ceil(buttons.length/n));current=Math.min(current,total-1);
   for(let i=0;i<buttons.length;i++){
    const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
-   const charm=seed%charms.length,len=24+((seed>>>8)%78),x=slots[i%n],y=ropeY(x),width=mobile?84:69,height=len+78;
+   const charm=seed%charms.length,len=24+((seed>>>8)%78),x=slots[i%n],y=ropeY(x),width=mobile?84:60,height=len+80;
    btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
    btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-aspect','100 / '+height);
    if(!known.has(btn)){
-    const string='M50 0 C38 '+len*.20+' 62 '+len*.24+' 50 '+len*.44+' S39 '+len*.73+' 50 '+len;
+    const attachment=[20,19,19,17,16,8,29,13,15,4,29,20,5,18,29,17,12,12,12,24,14,17,17,12,15,29,17,15][charm];
+    const string='M50 0 C38 '+len*.20+' 62 '+len*.24+' 50 '+len*.44+' S39 '+len*.73+' 50 '+len+' L50 '+(len+attachment);
     btn.innerHTML='<svg viewBox="0 0 100 '+height+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+p(string)+'<g transform="translate(0 '+len+')">'+charms[charm]+'</g></svg>';
     known.add(btn);if(animateNew&&i===0){btn.classList.add('new-toy');setTimeout(()=>btn.classList.remove('new-toy'),1000)}
    }
@@ -188,6 +189,8 @@
  document.getElementById('message-form').addEventListener('guestbook-saved',()=>{animateNew=true;current=0});
  const dialog=document.getElementById('message-dialog'),index=document.getElementById('message-dialog-index');
  new MutationObserver(()=>{const t=index.textContent.replace('CAT FOOD','TOY');if(index.textContent!==t)index.textContent=t}).observe(index,{childList:true,characterData:true,subtree:true});
+ const status=document.getElementById('form-status');
+ new MutationObserver(()=>{if(status.textContent==='A NEW CAT FOOD DROPPED.')status.textContent='A NEW TOY IS HANGING.'}).observe(status,{childList:true,characterData:true,subtree:true});
  layout();
 })();
 </script></body>
