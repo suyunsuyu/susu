@@ -10,8 +10,10 @@
   <link rel="stylesheet" href="guestbook-light.css?v=1-white">
 <link rel="icon" type="image/png" href="assets/site-cat-icon.png?v=20261013"><link rel="stylesheet" href="site-identity.css?v=1"><style>
 /* A rope of memories: the original drawing, with individual hanging charms. */
+body.guestbook-light .guestbook-page{width:100%;max-width:1740px;padding-inline:3vw;box-sizing:border-box}
+body.guestbook-light .guestbook-intro{margin-bottom:20px}
 .guestbook-light .guest-experience{display:flex!important;flex-direction:column;gap:22px!important;align-items:center}
-.guestbook-light .full-scene-drawing{position:relative;display:block;min-height:0!important;max-width:1120px;width:100%;aspect-ratio:855/550;margin:0 auto}
+.guestbook-light .full-scene-drawing{position:relative;display:block;min-height:0!important;max-width:1560px;width:100%;aspect-ratio:855/550;margin:0 auto}
 .guestbook-light .guest-scene-image{display:block;width:100%;height:100%;margin:0;pointer-events:none;overflow:visible}
 .guestbook-light .guest-scene-image path{fill:none;stroke:#999;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .guestbook-light .sketch-kibble-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -30,7 +32,7 @@
 #rope-pages[hidden]{display:none!important}
 #rope-pages button{padding:3px 8px;border:0;background:white;color:#777;cursor:pointer}
 #rope-pages button:disabled{opacity:.3;cursor:default}
-.guestbook-light .guest-form-card{width:min(100%,420px);max-width:none;margin:0 auto}
+.guestbook-light .guest-form-card{width:min(100%,500px);max-width:none;margin:0 auto}
 .guestbook-light #message-form[data-food-bag]{border:0;padding:0;width:100%;text-align:left}
 .guestbook-light .guest-note-entry{display:flex;flex-direction:column;gap:10px;align-items:flex-end;width:100%}
 .guestbook-light #message-form #message-body{position:static;display:block;width:100%;height:92px;min-height:80px;padding:10px 0;resize:vertical;border:0;border-bottom:1px solid #ccc;border-radius:0;background:transparent;color:#666;font:inherit;font-size:16px;line-height:1.65}
@@ -40,7 +42,7 @@
 #form-status{min-height:1.5em}
 .guestbook-light #message-manage{display:block;margin:14px auto 0}
 .guestbook-light #message-manage[hidden]{display:none!important}
-@media(max-width:760px){.guestbook-light .guest-experience{gap:16px!important}.guestbook-light .full-scene-drawing{min-height:0!important}.guestbook-light #message-form #message-body{height:80px}.guestbook-light .empty-bowl-note{font-size:9px}}
+@media(max-width:760px){body.guestbook-light .guestbook-page{padding-inline:10px}body.guestbook-light .guestbook-intro{margin-bottom:12px}.guestbook-light .guest-experience{gap:16px!important}.guestbook-light .full-scene-drawing{min-height:0!important}.guestbook-light #message-form #message-body{height:80px}.guestbook-light .empty-bowl-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.guestbook-light .rope-toy,.guestbook-light .rope-toy:hover,.guestbook-light .rope-toy.new-toy{animation:none!important}}
 </style></head>
 <body class="guestbook-light"><a class="site-home-link" href="index.html" aria-label="Back to home" title="Back to home"><img src="assets/site-cat.svg?v=20261102" width="30" height="30" alt=""><span>HOME</span></a>
