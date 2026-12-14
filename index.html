@@ -25,17 +25,9 @@
 .cat-face-navigation{position:absolute;z-index:2;inset:clamp(12px,4svh,42px) 12px auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(10px,3vw,30px);font-size:clamp(10px,1.1vw,13px);line-height:2.1;letter-spacing:.045em}
 .cat-face-navigation a,.cat-face-navigation button{display:block;position:relative;margin:0;padding:0 3px;border:0;background:transparent;color:#626262;text-align:left;text-decoration:none;white-space:nowrap;transition:color .15s,transform .15s}
 .cat-face-navigation a:hover,.cat-face-navigation button:hover{color:#111;transform:translateX(3px)}
-#cat-home-info{width:min(420px,calc(100vw - 32px));padding:26px;border:1px solid #ddd;color:#666;background:#fff;font:14px/1.8 'Courier New',monospace}
-#cat-home-info::backdrop{background:#fff9;backdrop-filter:blur(3px)}
-#cat-home-info header{display:flex;justify-content:space-between;align-items:center}
-#cat-home-info h1{margin:0;font:inherit}
-#cat-home-info header button{border:0;background:none;color:#777;font-size:22px}
-#cat-home-info a{display:block;width:fit-content;margin:10px 0;text-decoration:none}
-#cat-home-info a:hover{text-decoration:underline}
 .cat-photo-page .cat-face-navigation{position:fixed;z-index:100;inset:0 0 auto;display:flex;visibility:visible;opacity:1;pointer-events:auto;min-height:60px;box-sizing:border-box;padding:clamp(12px,3svh,30px) 12px;background:#fff;font:clamp(11px,1.1vw,13px)/2.1 'Courier New',monospace;gap:clamp(14px,3vw,30px)}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{visibility:visible;opacity:1;pointer-events:auto}
 .cat-photo-page .cat-face-navigation a,.cat-photo-page .cat-face-navigation button{font-family:inherit}
-.cat-photo-page #cat-home-info{position:fixed;margin:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
 /* Native responsive viewport layout: the film is the center anchor.
    No cached visualViewport dimensions are used after rotation. */
 html:root{color-scheme:light;background:#fff;overflow:hidden}
@@ -88,6 +80,45 @@ body>.site-copyright{box-sizing:border-box;position:fixed;left:50%;transform:tra
 body.memory-focused>.site-copyright{visibility:hidden}
 @media(max-width:600px){body>.site-copyright{font-size:9px}}
 </style>
+
+<style id="home-info-sidebar-style">
+body.cat-photo-page{--info-width:clamp(280px,20vw,350px);--info-right:clamp(18px,1.8vw,32px);--info-top:clamp(70px,16vh,132px);--info-bottom:max(54px,env(safe-area-inset-bottom))}
+body.cat-photo-page #cat-home-info{
+ position:fixed;z-index:95;top:var(--info-top);right:max(var(--info-right),env(safe-area-inset-right));bottom:var(--info-bottom);left:auto;
+ width:var(--info-width);max-width:calc(100vw - 36px);height:auto;margin:0;padding:0 10px 12px 0;box-sizing:border-box;
+ color:#666;background:#fff;border:0;box-shadow:none;overflow:auto;overscroll-behavior:contain;
+ font:400 11.5px/1.65 'Courier New',monospace;letter-spacing:0;text-align:left;overflow-wrap:anywhere;
+ scrollbar-width:thin;scrollbar-color:#ddd transparent;animation:info-enter .22s ease-out;
+}
+#cat-home-info .info-row{display:block;margin:0 0 13px}
+#cat-home-info .info-label,#cat-home-info h2{color:#555;font-weight:400}
+#cat-home-info a{display:inline;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#cat-home-info a:hover{color:#111}
+#cat-home-info .info-story{margin-top:26px}
+#cat-home-info h2,#cat-home-info h3{font:inherit;color:#555;margin:0 0 14px}
+#cat-home-info h3{margin-bottom:18px}
+#cat-home-info p{font:inherit;margin:0 0 16px}
+#cat-info-open[aria-expanded=true]{color:#333;text-decoration:underline;text-underline-offset:4px}
+@keyframes info-enter{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+/* Only reduce photo size when necessary to keep the right column separate;
+   its center remains at 50% / 50%. */
+@media(min-width:1200px){
+ body.cat-photo-page.info-open main.cat-picture-show .cat-photo-area{
+  --frame-width:max(1px,min(860px,calc(100vw - var(--side-space) - var(--side-space)),calc((var(--screen-h) - var(--vertical-space) - var(--vertical-space)) * 1.436185133),calc(100vw - var(--info-width) - var(--info-width) - var(--info-right) - var(--info-right) - 48px)));
+ }
+}
+@media(max-width:1199px){
+ body.cat-photo-page{--info-top:64px;--info-bottom:max(38px,env(safe-area-inset-bottom));--info-width:min(370px,calc(100vw - 36px))}
+ body.cat-photo-page #cat-home-info{padding:14px 16px 10px;background:#fff}
+}
+@media(max-width:600px){
+ body.cat-photo-page #cat-home-info{right:12px;left:12px;width:auto;max-width:none;top:max(52px,calc(env(safe-area-inset-top) + 40px));padding:16px 12px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body.cat-photo-page #cat-home-info{top:max(46px,calc(env(safe-area-inset-top) + 34px));bottom:max(26px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){#cat-home-info{animation:none}}
+</style>
 </head>
 <body class="cat-photo-page">
 
@@ -95,7 +126,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <a href="about.html">MY CAT</a>
 <a href="guestbook.html">MESSAGE</a>
 <a href="works.html">WORK</a>
-<button id="cat-info-open" type="button">INFO</button>
+<button id="cat-info-open" type="button" aria-controls="cat-home-info" aria-expanded="false">INFO</button>
 </nav>
 <main class="cat-picture-show" aria-label="Umi's picture show">
 <section class="cat-photo-area is-empty" aria-label="Photo corridor">
@@ -110,12 +141,18 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <p id="cat-photo-load-status" role="status"></p>
 </section>
 </main>
-<dialog id="cat-home-info" aria-labelledby="cat-home-info-title">
-<header><h1 id="cat-home-info-title">INFO</h1><button id="cat-info-close" type="button" aria-label="Close information">×</button></header>
-<p>Lee Su-yoon</p>
-<a href="https://www.instagram.com/dltndbsl/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>
-<a href="mailto:linken0w0@gmail.com">linken0w0@gmail.com</a>
-</dialog>
+<aside id="cat-home-info" aria-label="Information about this website" hidden>
+  <div class="info-row"><span class="info-label">NAME:</span> <span>LIN KEN/LEE SOO YUNG</span></div>
+  <div class="info-row"><span class="info-label">CONTACT:</span> <a href="https://www.instagram.com/dltndbsl/" target="_blank" rel="noopener noreferrer">INS</a><span aria-hidden="true"> / </span><a href="mailto:linken0w0@gmail.com">EMAIL</a></div>
+  <section class="info-story" aria-labelledby="info-story-title">
+    <h2 id="info-story-title">ABOUT THIS SITE:</h2>
+    <h3>Why Did I Create This Website?</h3>
+    <p>I'm a pretty boring person.</p>
+    <p>I've always admired people who have their own hobbies or things they truly love. They can spend hours doing what they enjoy and find happiness in those little moments. Compared to others, I don't really have any particular hobbies. If I had to name a few, I'd probably say eating, sleeping, and enjoying a peaceful life.</p>
+    <p>But I've always wanted to try new things. I like learning a little bit of everything, even if I never become particularly good at any of it. One day, I suddenly decided that I wanted to learn how to build a website. The problem was, I didn't really have anything interesting to share. But then, a little kitten came into my life. He's a very special and precious little existence to me. So I thought, if I was going to make a website, why not make it about him?</p>
+    <p>Through the little moments of his everyday life, I could also share a small part of my own.</p>
+  </section>
+</aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20260818-imgfix2"></script>
 <script src="supabase-site.js?v=20261002-font3"></script>
@@ -150,7 +187,18 @@ document.addEventListener('umi-photos-updated',e=>{
 updatePlay();})();</script>
 
 <script src="cat-photo-gallery.js?v=6-no-frame"></script>
-<script src="home-cat-face.js?v=3-static"></script>
+<script id="home-info-sidebar-script">(()=>{
+ 'use strict';
+ const toggle=document.getElementById('cat-info-open'),panel=document.getElementById('cat-home-info');
+ function setOpen(open){
+  panel.hidden=!open;
+  document.body.classList.toggle('info-open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  if(open)panel.scrollTop=0;
+ }
+ toggle.addEventListener('click',()=>setOpen(panel.hidden));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus()}});
+})();</script>
 
 
 <footer class="site-copyright">© 2026 Lee Su-yoon</footer>
