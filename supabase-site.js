@@ -271,15 +271,46 @@
       const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));return uploadGuestFile(new File([blob],'drawing.png',{type:'image/png'}),'drawings');
     }
     async function fetchMessages(includePrivate=false){let q=sb.from('guestbook_messages').select('*').order('created_at',{ascending:false});if(!includePrivate)q=q.eq('is_private',false);const{data,error}=await q;if(error)throw error;return data||[]}
-    function openMessage(x,index,total){
-      $('#message-dialog-name').textContent=x.name||'ANONYMOUS';$('#message-dialog-name').hidden=false;$('#message-dialog-date').textContent=new Date(x.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
-      const text=$('#message-dialog-text'),st=cleanStyle(x.text_style);text.textContent=x.message||'';text.style.fontFamily=fontMap[st.font];text.style.fontSize=`${st.size}px`;text.style.color=st.color;
-      const image=$('#message-dialog-image'),drawing=$('#message-dialog-drawing');
-      if(x.media_url){image.src=x.media_url;image.hidden=false}else{image.hidden=true;image.removeAttribute('src')}
-      if(x.drawing_url){drawing.src=x.drawing_url;drawing.hidden=false}else{drawing.hidden=true;drawing.removeAttribute('src')}
-      $('#message-dialog-index').textContent=`CAT FOOD ${index+1} / ${total}`;$('#message-delete').dataset.id=x.id;dialog.showModal();
+    let renderGeneration=0,openMessageGeneration=0;
+    function resetMessageDialog(){
+      $('#message-dialog-name').textContent='';$('#message-dialog-name').hidden=true;
+      $('#message-dialog-date').textContent='';$('#message-dialog-date').hidden=true;
+      const text=$('#message-dialog-text');text.textContent='';text.style.fontFamily='';text.style.fontSize='';text.style.color='';
+      for(const id of ['#message-dialog-image','#message-dialog-drawing']){const el=$(id);el.hidden=true;el.removeAttribute('src')}
+      $('#message-delete').dataset.id='';
     }
-    async function render(){const layer=$('#kibble-layer');if(!layer)return;try{const xs=await fetchMessages(false);layer.innerHTML='';xs.forEach((x,i)=>{const seed=hash(x.id+(x.message||'')),angle=rnd(seed,1)*Math.PI*2,rad=Math.sqrt(rnd(seed,2))*.86,px=50+Math.cos(angle)*rad*39,py=54+Math.sin(angle)*rad*28,rot=Math.round(rnd(seed,3)*34-17),scale=(.84+rnd(seed,4)*.56).toFixed(2),b=document.createElement('button');b.type='button';b.className=`kibble sketch-kibble kibble-v${(i%4)+1}`+(i===0?' grain-pop':'');b.setAttribute('aria-label',`Message from ${x.name||'anonymous'}`);b.style.setProperty('--x',`${px}%`);b.style.setProperty('--y',`${py}%`);b.style.setProperty('--r',`${rot}deg`);b.style.setProperty('--s',scale);b.onclick=()=>openMessage(x,i,xs.length);layer.appendChild(b)});$('#empty-bowl-note').style.display=xs.length?'none':'block';$('#bowl-count').textContent=`${xs.length} CAT FOOD`}catch(err){console.error(err);$('#form-status').textContent='COULD NOT LOAD MESSAGES.'}}
+    async function openMessage(toy,index,total){
+      const generation=++openMessageGeneration;resetMessageDialog();
+      const text=$('#message-dialog-text');text.textContent='Loading…';
+      $('#message-dialog-index').textContent=`TOY ${index+1} / ${total}`;
+      if(!dialog.open)dialog.showModal();
+      try{
+        const {data:x,error}=await sb.from('guestbook_messages').select('*').eq('id',toy.id).maybeSingle();
+        if(generation!==openMessageGeneration||!dialog.open)return;
+        if(error)throw error;
+        if(!x){
+          text.textContent='Only visible to the author.';text.style.fontFamily='Arial, Helvetica, sans-serif';text.style.fontSize='14px';text.style.color='#777';return;
+        }
+        $('#message-dialog-name').textContent=x.name||'ANONYMOUS';$('#message-dialog-name').hidden=false;
+        $('#message-dialog-date').textContent=new Date(x.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});$('#message-dialog-date').hidden=false;
+        const st=cleanStyle(x.text_style);text.textContent=x.message||'';text.style.fontFamily=fontMap[st.font];text.style.fontSize=`${st.size}px`;text.style.color=st.color;
+        if(x.media_url){$('#message-dialog-image').src=x.media_url;$('#message-dialog-image').hidden=false}
+        if(x.drawing_url){$('#message-dialog-drawing').src=x.drawing_url;$('#message-dialog-drawing').hidden=false}
+        if(window.SUY_IS_ADMIN)$('#message-delete').dataset.id=x.id;
+      }catch(err){if(generation===openMessageGeneration&&dialog.open)text.textContent='Could not load this message.'}
+    }
+    async function render(){
+      const layer=$('#kibble-layer');if(!layer)return;const generation=++renderGeneration;
+      try{
+        const {data:xs,error}=await sb.from('guestbook_toys').select('id,created_at,toy_variant,rope_length').order('created_at',{ascending:false}).order('id',{ascending:false});
+        if(error)throw error;if(generation!==renderGeneration)return;layer.replaceChildren();
+        (xs||[]).forEach((x,i)=>{
+          const b=document.createElement('button');b.type='button';b.className=`kibble sketch-kibble kibble-v${(i%4)+1}`+(i===0?' grain-pop':'');
+          b.dataset.toyVariant=String(x.toy_variant);b.dataset.ropeLength=String(x.rope_length);b.setAttribute('aria-label',`Open message ${i+1}`);b.onclick=()=>openMessage(x,i,xs.length);layer.appendChild(b);
+        });
+        $('#empty-bowl-note').style.display=xs?.length?'none':'block';$('#bowl-count').textContent=`${xs?.length||0} CAT FOOD`;
+      }catch(err){if(generation===renderGeneration){console.error(err);$('#form-status').textContent='COULD NOT LOAD MESSAGES.'}}
+    }
 
     const canvas=$('#message-drawing-canvas');
     if(canvas){
@@ -294,14 +325,12 @@
     const feed = form.querySelector('button[type="submit"]');
     if (feed) feed.disabled = false;
     let saving = false;
-    const nameInput=$('#message-name'),anonymousInput=$('#message-anonymous');
-    function syncAnonymous(){if(!nameInput||!anonymousInput)return;nameInput.disabled=anonymousInput.checked;nameInput.required=!anonymousInput.checked;nameInput.setCustomValidity('');}
-    if(anonymousInput&&nameInput){anonymousInput.addEventListener('change',syncAnonymous);nameInput.addEventListener('input',()=>nameInput.setCustomValidity(''));syncAnonymous();}
+    const nameInput=$('#message-name');
+    nameInput?.addEventListener('input',()=>nameInput.setCustomValidity(''));
     form.onsubmit=async e=>{
-      e.preventDefault();const message=$('#message-body').value.trim();if(!message || saving)return;
-      const anonymous=!!anonymousInput?.checked,author=anonymous?'':(nameInput?.value.trim()||'');
-      if(anonymousInput&&!anonymous&&!author){nameInput.setCustomValidity('Please enter your name or select Anonymous.');nameInput.reportValidity();return;}
-      if(author.length>40){nameInput.setCustomValidity('Please enter a name of up to 40 characters.');nameInput.reportValidity();return;}
+      e.preventDefault();const message=$('#message-body').value.trim();if(!message||saving)return;
+      const author=nameInput?.value.trim()||'';
+      if(!author||author.length>40){nameInput.setCustomValidity('Please enter your name (up to 40 characters).');nameInput.reportValidity();return;}
       saving=true;
       if(feed) feed.disabled=true;
       $('#form-status').textContent='SAVING...';
@@ -309,12 +338,12 @@
         const file=$('#message-image')?.files?.[0];const media_url=file?await uploadGuestFile(file,'images'):'';const drawing_url=await uploadCanvas(canvas);
         const payload={name:author,message,is_private:$('#message-private')?.checked || false,media_url,drawing_url,text_style:cleanStyle({font:$('#message-font')?.value,size:$('#message-size')?.value,color:$('#message-color')?.value})};
         const{error}=await sb.from('guestbook_messages').insert(payload);if(error)throw error;
-        e.target.reset();syncAnonymous();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}
-        if(!payload.is_private) form.dispatchEvent(new Event('guestbook-saved'));
+        e.target.reset();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}
+        form.dispatchEvent(new Event('guestbook-saved'));
         $('#form-status').textContent=payload.is_private?'PRIVATE NOTE SAVED.':'A NEW CAT FOOD DROPPED.';await render();setTimeout(()=>$('#form-status').textContent='',2200);
       }catch(err){$('#form-status').textContent='SAVE FAILED: '+err.message}finally{saving=false;if(feed)feed.disabled=false}
     };
-    $('#message-dialog-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+    $('#message-dialog-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{++openMessageGeneration;resetMessageDialog()});
     $('#message-delete').onclick=async()=>{if(!await isAdmin())return;const id=$('#message-delete').dataset.id;if(!id||!confirm('Delete this message?'))return;const{error}=await sb.from('guestbook_messages').delete().eq('id',id);if(error){alert(error.message);return}dialog.close();await render()};
     const managerDialog=$('#message-manager-dialog');
     const managerRoot=$('#message-manager-list');
@@ -323,7 +352,7 @@
     async function renderManager(){
       if(!await isAdmin()){managerRoot.replaceChildren();if(managerDialog.open)managerDialog.close();return false;}
       const xs=await fetchMessages(true);
-      managerRoot.innerHTML=xs.length?xs.map(x=>`<div class="message-manager-row"><div><strong>${esc(x.name||'ANONYMOUS')}</strong> <small class="message-visibility" data-hidden="${x.is_private?'true':'false'}">${x.is_private?'HIDDEN':'PUBLIC'} · ${esc(new Date(x.created_at).toLocaleDateString())}</small><p>${esc(x.message||'')}</p></div><div class="message-manager-actions"><button type="button" data-visibility-message="${esc(x.id)}" data-next-private="${x.is_private?'false':'true'}">${x.is_private?'MAKE PUBLIC':'HIDE'}</button><button type="button" data-delete-message="${esc(x.id)}">DELETE</button></div></div>`).join(''):'<div class="message-manager-empty">NO MESSAGES YET.</div>';
+      managerRoot.innerHTML=xs.length?xs.map(x=>`<div class="message-manager-row"><div><strong>${esc(x.name||'ANONYMOUS')}</strong> <small class="message-visibility" data-hidden="${x.is_private?'true':'false'}">${x.is_private?'PRIVATE':'PUBLIC'} · ${esc(new Date(x.created_at).toLocaleDateString())}</small><p>${esc(x.message||'')}</p></div><div class="message-manager-actions"><button type="button" data-visibility-message="${esc(x.id)}" data-next-private="${x.is_private?'false':'true'}">${x.is_private?'MAKE PUBLIC':'MAKE PRIVATE'}</button><button type="button" data-delete-message="${esc(x.id)}">DELETE</button></div></div>`).join(''):'<div class="message-manager-empty">NO MESSAGES YET.</div>';
       managerRoot.querySelectorAll('[data-visibility-message],[data-delete-message]').forEach(b=>b.onclick=async()=>{
         if(managerBusy||!await isAdmin())return;
         const id=b.dataset.visibilityMessage||b.dataset.deleteMessage;
@@ -342,7 +371,7 @@
     }
     $('#message-manage').onclick=async()=>{if(!await isAdmin())return;try{if(await renderManager())managerDialog.showModal()}catch(err){alert(err.message||'Could not load messages.')}};
     $('#message-manager-close').onclick=()=>managerDialog.close();managerDialog.addEventListener('click',e=>{if(e.target===managerDialog)managerDialog.close()});
-    document.addEventListener('suyoon-admin-state',e=>{if(!e.detail.admin){managerRoot.replaceChildren();if(managerDialog.open)managerDialog.close();}});
+    document.addEventListener('suyoon-admin-state',e=>{if(!e.detail.admin){managerRoot.replaceChildren();if(managerDialog.open)managerDialog.close();++openMessageGeneration;resetMessageDialog();if(dialog.open)dialog.close();}});
     await render();
   }
 
