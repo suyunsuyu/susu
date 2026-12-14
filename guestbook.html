@@ -64,7 +64,13 @@ body.guestbook-light .message-dialog,body.guestbook-light .message-manager-dialo
  body.guestbook-light .guest-form-card{grid-column:2;grid-row:1 / 3}
 }
 @media(max-width:600px){body.guestbook-light .guest-home-return{right:max(10px,env(safe-area-inset-right))}body.guestbook-light .guestbook-intro{flex-direction:column}body.guestbook-light .full-scene-drawing{max-width:100%}}
-</style></head>
+</style>
+<style id="site-copyright-style">
+body>.site-copyright{box-sizing:border-box;position:relative;display:block;width:100%;padding:16px 12px max(20px,env(safe-area-inset-bottom));margin:0;border:0;background:transparent;color:#999;font:400 10px/1.5 'Courier New',monospace;letter-spacing:.035em;text-align:center;pointer-events:none;white-space:nowrap}
+body.memory-focused>.site-copyright{visibility:hidden}
+@media(max-width:600px){body>.site-copyright{font-size:9px}}
+</style>
+</head>
 <body class="guestbook-light"><a class="guest-home-return" href="index.html" aria-label="Back to home">HOME</a>
 
   <main class="page guestbook-page">
@@ -211,7 +217,9 @@ body.guestbook-light .message-dialog,body.guestbook-light .message-manager-dialo
  new MutationObserver(()=>{if(status.textContent==='A NEW CAT FOOD DROPPED.')status.textContent='A NEW TOY IS HANGING.'}).observe(status,{childList:true,characterData:true,subtree:true});
  layout();
 })();
-</script></body>
+</script>
+<footer class="site-copyright">© 2026 Lee Su-yoon</footer>
+</body>
 </html>
 
 
