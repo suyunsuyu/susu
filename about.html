@@ -133,10 +133,20 @@ body.memory-focused>.site-copyright{visibility:hidden}
 #decor-image-list .photo-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}
 #decor-image-list .photo-admin-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #decor-image-list .photo-admin-row button{padding:2px 5px;min-width:22px}
-#decor-media-view.photo-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(var(--photo-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--photo-rows,2),minmax(0,1fr));gap:clamp(3px,.6vw,9px);align-items:stretch;justify-items:stretch;min-width:0;min-height:0}
-#decor-media-view.photo-grid .memory-photo-cell{min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center;background:#fff}
-#decor-media-view.photo-grid img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
-#decor-media-view .photo-load-error{font:11px/1.4 'Courier New',monospace;color:#999;text-align:center;padding:4px}
+#decor-media-dialog.memory-separate{inset:0!important;width:100vw!important;height:100dvh;max-width:none;max-height:none;pointer-events:none}
+#decor-media-dialog.memory-separate #decor-memory-card{position:static;width:0;height:0;animation:none!important;isolation:auto}
+#decor-media-dialog.memory-separate #decor-memory-stamp,#decor-media-dialog.memory-separate #decor-media-window{display:none}
+#decor-media-dialog.memory-separate #decor-media-close{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));pointer-events:auto}
+#decor-media-dialog.memory-separate #decor-media-tabs{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));right:auto;display:flex;pointer-events:auto}
+#decor-media-dialog.memory-separate #decor-media-tabs[hidden]{display:none!important}
+#decor-media-dialog.memory-separate #decor-media-tabs button{border:1px solid #aaa}
+#decor-separate-photos{position:absolute;inset:0;pointer-events:none}
+#decor-separate-photos .memory-photo-cell{position:absolute;box-sizing:border-box;isolation:isolate;pointer-events:auto;animation:memory-in .48s .36s ease both}
+#decor-separate-photos .memory-photo-cell svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+#decor-separate-photos .memory-photo-inner{position:absolute;inset:var(--individual-pad,10px);display:grid;place-items:center;overflow:hidden;background:#fff}
+#decor-separate-photos img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;animation:memory-photo-in .45s .12s ease both}
+#decor-separate-photos .photo-load-error{font:11px/1.4 'Courier New',monospace;color:#999;text-align:center;padding:4px}
+@media(prefers-reduced-motion:reduce){#decor-separate-photos .memory-photo-cell,#decor-separate-photos img{animation:none!important;opacity:1;transform:none}}
 </style>
 </head>
 <body class="cat-face-home">
@@ -174,6 +184,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <button id="decor-media-close" type="button" aria-label="Close media">×</button>
 <div id="decor-media-window"><div id="decor-media-view"></div><p id="decor-media-error" role="status" hidden></p></div>
 </div>
+<div id="decor-separate-photos" aria-label="Individual photo memories" hidden></div>
 <div id="decor-media-tabs" role="group" aria-label="Media type" hidden>
 <button type="button" data-type="image" aria-label="Photo" title="Photo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="2"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></button>
 <button type="button" data-type="video" aria-label="Video" title="Video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m10 8 6 4-6 4z"/></svg></button>
@@ -197,7 +208,7 @@ let cameraBusy=false,viewer=null,activeMemory=null,clickedPoint=null;
 const thoughtTail=byId('decor-thought-tail'),memoryStage=byId('decor-memory-stage'),memorySubject=byId('decor-memory-subject'),memoryStamp=byId('decor-memory-stamp');
 let subjectRatio=1,subjectAngle=0,subjectOriginal=null;
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
-const stagedMedia=new Map();const previewUrls=[];const MAX_PHOTOS=9;
+const stagedMedia=new Map();const previewUrls=[];const MAX_PHOTOS=9;const separatePhotos=byId('decor-separate-photos');
 function cleanMedia(value){
  if(!value||!['image','video'].includes(value.type)||typeof value.url!=='string')return null;
  try{const url=new URL(value.url);if(url.protocol!=='https:')return null;return {type:value.type,url:url.href,name:typeof value.name==='string'?value.name.slice(0,200):''}}catch{return null}
@@ -225,8 +236,9 @@ function mediaKind(file){
 }
 function clearMediaView(){
  const video=mediaView.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load()}
- mediaView.replaceChildren();mediaView.classList.remove('photo-grid');
- mediaView.style.removeProperty('--photo-cols');mediaView.style.removeProperty('--photo-rows');
+ mediaView.replaceChildren();separatePhotos.replaceChildren();separatePhotos.hidden=true;
+ mediaDialog.classList.remove('memory-separate');
+ thoughtTail.replaceChildren(...Array.from({length:3},()=>document.createElement('span')));
  for(const url of previewUrls.splice(0))URL.revokeObjectURL(url);
 }
 function sourceFor(entry){if(!entry.file)return entry.media.url;const url=URL.createObjectURL(entry.file);previewUrls.push(url);return url}
@@ -237,12 +249,15 @@ function renderViewer(type){
  for(const b of mediaTabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.type===type));
  if(!entry){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;positionMemory();return}
  if(type==='image'&&entry.photos.length>1){
-  const shape=gridShape(entry.photos.length);viewer.ratio=shape.ratio;
-  mediaView.classList.add('photo-grid');mediaView.style.setProperty('--photo-cols',shape.cols);mediaView.style.setProperty('--photo-rows',shape.rows);
+  mediaDialog.classList.add('memory-separate');separatePhotos.hidden=false;
+  const ns='http://www.w3.org/2000/svg';
   entry.photos.forEach((photo,i)=>{
-   const cell=document.createElement('div'),img=document.createElement('img');cell.className='memory-photo-cell';img.alt=viewer.name+' · '+(i+1);
-   img.addEventListener('error',()=>{if(!mediaView.contains(cell))return;const note=document.createElement('span');note.className='photo-load-error';note.textContent='Photo unavailable';cell.replaceChildren(note)});
-   cell.append(img);mediaView.append(cell);img.src=sourceFor(photo);
+   const cell=document.createElement('div'),inner=document.createElement('div'),img=document.createElement('img'),stamp=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+   cell.className='memory-photo-cell';cell.dataset.ratio='1.33';inner.className='memory-photo-inner';img.alt=viewer.name+' · '+(i+1);
+   stamp.setAttribute('aria-hidden','true');path.setAttribute('fill','#fff');path.setAttribute('stroke','#999');path.setAttribute('stroke-width','1');path.setAttribute('vector-effect','non-scaling-stroke');stamp.append(path);
+   img.addEventListener('load',()=>{if(!separatePhotos.contains(cell))return;if(img.naturalWidth&&img.naturalHeight){cell.dataset.ratio=String(img.naturalWidth/img.naturalHeight);positionMemory()}});
+   img.addEventListener('error',()=>{if(!separatePhotos.contains(cell))return;const note=document.createElement('span');note.className='photo-load-error';note.textContent='Photo unavailable';inner.replaceChildren(note)});
+   inner.append(img);cell.append(stamp,inner);separatePhotos.append(cell);img.src=sourceFor(photo);
   });positionMemory();return
  }
  const item=type==='image'?entry.photos[0]:entry;
@@ -279,9 +294,68 @@ function restoreMemory(){
  memoryStage.hidden=true;memorySubject.replaceChildren();document.body.classList.remove('memory-focused');
  if(subjectOriginal){subjectOriginal.focus({preventScroll:true});subjectOriginal=null}
 }
+// Fit each photo independently, with room between its own stamp and the subject.
+function separateLayout(vw,vh,ratios,focused,subjectRatio,subjectAngle){
+ const edge=vw<500?10:22,top=46,bottom=vh<400?12:22,W=vw-2*edge,H=Math.max(60,vh-top-bottom),n=ratios.length,wide=W>H*1.15;
+ const framePad=vw<500?6:10;
+ let subject={cx:vw/2,cy:top+H/2,w:0,h:0,bw:0,bh:0},slots=[];
+ if(n===2&&focused){
+  if(wide){slots=[{x:edge,y:top,w:W*.39,h:H*.58},{x:edge+W*.61,y:top+H*.42,w:W*.39,h:H*.58}]}
+  else{slots=[{x:edge+W*.08,y:top,w:W*.84,h:H*.36},{x:edge+W*.08,y:top+H*.64,w:W*.84,h:H*.36}]}
+ }else if(!focused){
+  const cols=wide?Math.min(n,3):Math.min(n,2),rows=Math.ceil(n/cols),gap=vw<500?12:24;
+  for(let i=0;i<n;i++){const w=W/cols,h=H/rows;slots.push({x:edge+(i%cols)*w+gap/2,y:top+Math.floor(i/cols)*h+gap/2,w:w-gap,h:h-gap})}
+ }else{
+  // Outer cells leave a protected central space for the ornament.
+  const cols=n>8&&wide?4:3,rows=n>8&&!wide?4:3;
+  const cw=W/cols,ch=H/rows,ring=[];
+  for(let x=0;x<cols;x++)ring.push([x,0]);
+  for(let y=1;y<rows;y++)ring.push([cols-1,y]);
+  for(let x=cols-2;x>=0;x--)ring.push([x,rows-1]);
+  for(let y=rows-2;y>0;y--)ring.push([0,y]);
+  const gap=vw<500?10:20;
+  for(let i=0;i<n;i++){const [x,y]=ring[Math.floor(i*ring.length/n)];slots.push({x:edge+x*cw+gap/2,y:top+y*ch+gap/2,w:cw-gap,h:ch-gap})}
+ }
+ if(focused){
+  const angle=subjectAngle*Math.PI/180,c=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle)),r=Math.max(.05,subjectRatio);
+  const maxW=Math.min(185,W*(n===2?(wide?.19:.44):.22)),maxH=Math.min(150,H*(n===2?(wide?.31:.19):.22));
+  const scale=Math.min(maxW/(r*c+sin),maxH/(r*sin+c));
+  subject.w=r*scale;subject.h=scale;subject.bw=subject.w*c+subject.h*sin;subject.bh=subject.w*sin+subject.h*c;
+ }
+ const frames=slots.map((slot,i)=>{
+  const ratio=Math.max(.12,Math.min(10,ratios[i]||1.33)),pad=Math.min(framePad,slot.w*.09,slot.h*.09);
+  const innerW=Math.max(1,Math.min(slot.w-2*pad,(slot.h-2*pad)*ratio,420)),innerH=innerW/ratio,w=innerW+2*pad,h=innerH+2*pad;
+  return {x:slot.x+(slot.w-w)/2,y:slot.y+(slot.h-h)/2,w,h,pad}
+ });
+ return {subject,frames}
+}
+function positionSeparateMemories(vw,vh){
+ const cells=[...separatePhotos.children],focused=!!activeMemory;
+ const {subject,frames}=separateLayout(vw,vh,cells.map(el=>Number(el.dataset.ratio)),focused,subjectRatio,subjectAngle);
+ if(focused)Object.assign(memorySubject.style,{width:subject.w+'px',height:subject.h+'px',left:(subject.cx-subject.w/2)+'px',top:(subject.cy-subject.h/2)+'px'});
+ thoughtTail.hidden=!focused;
+ const circles=[];
+ cells.forEach((cell,i)=>{
+  const f=frames[i];Object.assign(cell.style,{left:f.x+'px',top:f.y+'px',width:f.w+'px',height:f.h+'px'});cell.style.setProperty('--individual-pad',f.pad+'px');
+  const stamp=cell.querySelector('svg');stamp.setAttribute('viewBox','0 0 '+f.w+' '+f.h);stamp.querySelector('path').setAttribute('d',stampPath(f.w,f.h));
+  if(!focused)return;
+  const cx=f.x+f.w/2,cy=f.y+f.h/2,dx=cx-subject.cx,dy=cy-subject.cy;
+  const from=Math.min(subject.bw/2/Math.max(.01,Math.abs(dx)),subject.bh/2/Math.max(.01,Math.abs(dy)));
+  const to=1-Math.min(f.w/2/Math.max(.01,Math.abs(dx)),f.h/2/Math.max(.01,Math.abs(dy)));
+  const distance=Math.hypot(dx,dy)*(to-from);
+  if(distance<8)return;
+  for(let j=0;j<3;j++){
+   const t=from+(to-from)*[.18,.49,.80][j],r=Math.min([3.3,5.8,9][j],distance*.12);
+   const circle=document.createElement('span');Object.assign(circle.style,{left:(subject.cx+dx*t-r)+'px',top:(subject.cy+dy*t-r*.65)+'px',width:2*r+'px',height:1.3*r+'px',animationDelay:j*.13+'s'});circles.push(circle);
+  }
+ });
+ // Keep existing elements on resize/load so the thought animation doesn't restart.
+ if(thoughtTail.children.length===circles.length){[...thoughtTail.children].forEach((el,i)=>el.style.cssText=circles[i].style.cssText)}else thoughtTail.replaceChildren(...circles);
+}
 function positionMemory(){
  if(!viewer)return;
  const vw=document.documentElement.clientWidth,vh=window.visualViewport?.height||window.innerHeight;
+ if(mediaDialog.classList.contains('memory-separate')){positionSeparateMemories(vw,vh);return}
  const pad=vw<500?12:24,tabSpace=mediaTabs.hidden?0:31,stampPad=vw<500?12:14;
  const focused=!!activeMemory,ratio=Math.max(.12,Math.min(10,viewer.ratio||1.45));
  const gap=focused?Math.min(82,Math.max(34,vh*.10)):0;
@@ -326,7 +400,7 @@ function showMedia(id,media,preview=false){
  if(!preview)isolateMemory(id);else if(!memoryStage.hidden)restoreMemory();
  mediaTabs.hidden=Object.keys(entries).length<2;
  mediaDialog.classList.remove('reveal');thoughtTail.classList.remove('reveal');
- positionMemory();renderViewer(entries.image?'image':entries.video?'video':null);
+ renderViewer(entries.image?'image':entries.video?'video':null);
  if(!mediaDialog.open)mediaDialog.show();
  void mediaDialog.offsetWidth;void thoughtTail.offsetWidth;
  mediaDialog.classList.add('reveal');thoughtTail.classList.add('reveal');
