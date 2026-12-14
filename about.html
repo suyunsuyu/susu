@@ -223,7 +223,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <dialog id="umi-profile-dialog" aria-labelledby="umi-profile-title">
  <button id="umi-profile-close" type="button" aria-label="Close profile">×</button>
  <div class="umi-profile-layout">
-  <div class="umi-profile-portrait"><img src="assets/umi-profile-portrait.svg" alt="Portrait of Umi"></div>
+  <div class="umi-profile-portrait"><img src="assets/umi-profile-portrait.svg?v=correct-pastel-20261214" alt="Portrait of Umi"></div>
   <div class="umi-profile-content">
    <div id="umi-profile-read">
     <p class="umi-profile-kicker">MY CAT / PROFILE</p>
@@ -630,7 +630,7 @@ try{
  const [art]=await Promise.all([readArt('assets/home-line-paths.json'),window.SUY_SITE_READY]);
  function drawing(id){
  const ns='http://www.w3.org/2000/svg';
- if(id==='umi-profile'){const svg=document.createElementNS(ns,'svg'),image=document.createElementNS(ns,'image');svg.setAttribute('viewBox','0 0 270 360');svg.setAttribute('aria-hidden','true');image.setAttribute('width','270');image.setAttribute('height','360');image.setAttribute('href','assets/umi-profile-portrait.svg');svg.append(image);return svg}
+ if(id==='umi-profile'){const svg=document.createElementNS(ns,'svg'),image=document.createElementNS(ns,'image');svg.setAttribute('viewBox','0 0 270 360');svg.setAttribute('aria-hidden','true');image.setAttribute('width','270');image.setAttribute('height','360');image.setAttribute('href','assets/umi-profile-portrait.svg?v=correct-pastel-20261214');svg.append(image);return svg}
  const [width,height,data]=art[id];
  const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','-1 -1 '+(width+2)+' '+(height+2));svg.setAttribute('aria-hidden','true');
