@@ -122,7 +122,13 @@ body.cat-face-home .cat-home-main{--room-h:100vh;height:var(--room-h);min-height
 @media(max-width:600px){#decor-tools{width:min(244px,86vw);padding:12px}.room-home-return{right:max(10px,env(safe-area-inset-right))}}
 #room-load-status{position:fixed;left:50%;bottom:44px;translate:-50% 0;max-width:90vw;text-align:center;font:11px/1.5 'Courier New',monospace;color:#999;pointer-events:none}
 #room-load-status:empty{display:none}
-</style></head>
+</style>
+<style id="site-copyright-style">
+body>.site-copyright{box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;width:max-content;max-width:calc(100% - 32px);padding:0 4px;margin:0;border:0;background:transparent;color:#999;font:400 10px/1.5 'Courier New',monospace;letter-spacing:.035em;text-align:center;pointer-events:none;white-space:nowrap}
+body.memory-focused>.site-copyright{visibility:hidden}
+@media(max-width:600px){body>.site-copyright{font-size:9px}}
+</style>
+</head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Umi’s interactive room">
 <a class="room-home-return" href="index.html" aria-label="Back to home">HOME</a>
@@ -473,5 +479,7 @@ byId('decor-save').onclick=async()=>{
  saved=updated.items;revision=updated.revision;cancel()
  }catch(e){feedback.textContent=e.message}finally{busy=false;paint()}
 }
-})();</script></body>
+})();</script>
+<footer class="site-copyright">© 2026 Lee Su-yoon</footer>
+</body>
 </html>
