@@ -70,6 +70,23 @@ body>.site-copyright{box-sizing:border-box;position:relative;display:block;width
 body.memory-focused>.site-copyright{visibility:hidden}
 @media(max-width:600px){body>.site-copyright{font-size:9px}}
 </style>
+<style id="guestbook-moderation-style">
+body.guestbook-light #message-form .guest-name-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0}
+body.guestbook-light #message-form #message-name{min-width:0;flex:1;width:auto;box-sizing:border-box;border:0;border-bottom:1px solid #ccc;border-radius:0;background:transparent;color:#666;padding:8px 0;font:inherit;font-size:14px;line-height:1.5}
+body.guestbook-light #message-form #message-name:disabled{opacity:.45}
+body.guestbook-light #message-form .guest-anonymous{display:flex;align-items:center;gap:6px;color:#666;font:13px/1.5 Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer}
+body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:14px;height:14px;margin:0;accent-color:#777;flex:none}
+#message-dialog-name{display:block;color:#555;font:600 14px/1.5 Arial,Helvetica,sans-serif;margin-bottom:4px;overflow-wrap:anywhere}
+#message-manager-dialog .message-manager-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+#message-manager-dialog .message-manager-row p{white-space:pre-wrap;overflow-wrap:anywhere}
+#message-manager-dialog .message-manager-actions{display:flex;flex-direction:column;gap:6px}
+#message-manager-dialog .message-manager-actions button{border:1px solid #ccc;background:#fff;color:#666;white-space:nowrap;padding:6px 9px;font:12px/1.5 Arial,Helvetica,sans-serif;cursor:pointer}
+#message-manager-dialog .message-manager-actions button:disabled{opacity:.45;cursor:wait}
+#message-manager-dialog .message-visibility{display:inline-block;font:11px/1.5 Arial,Helvetica,sans-serif;color:#777}
+#message-manager-dialog .message-visibility[data-hidden=true]{color:#444;border-bottom:1px dashed #999}
+#message-manager-dialog .message-manager-error{color:#777;white-space:pre-wrap;font:12px/1.5 Arial,Helvetica,sans-serif}
+@media(max-width:480px){#message-manager-dialog .message-manager-row{grid-template-columns:1fr;gap:8px}#message-manager-dialog .message-manager-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}}
+</style>
 </head>
 <body class="guestbook-light"><a class="guest-home-return" href="index.html" aria-label="Back to home">HOME</a>
 
@@ -91,6 +108,10 @@ body.memory-focused>.site-copyright{visibility:hidden}
       <div class="guest-form-card">
         <form id="message-form" data-food-bag>
           <div class="guest-note-entry">
+            <div class="guest-name-row">
+              <input id="message-name" name="name" type="text" maxlength="40" required autocomplete="nickname" placeholder="Your name" aria-label="Your name">
+              <label class="guest-anonymous"><input id="message-anonymous" type="checkbox" name="anonymous"> Anonymous</label>
+            </div>
             <textarea id="message-body" maxlength="800" required aria-label="Public guestbook message" placeholder="Leave a public note…"></textarea>
             <button type="submit" id="feed-bowl" disabled>Hang a toy ↗</button>
           </div>
@@ -105,7 +126,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
     <div class="message-card">
       <div class="message-card-head">
         <div>
-          <strong id="message-dialog-name" hidden></strong>
+          <strong id="message-dialog-name"></strong>
           <small id="message-dialog-date"></small>
         </div>
         <button id="message-dialog-close" type="button">×</button>
@@ -123,7 +144,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
       <div class="message-card-head">
         <div>
           <strong>MESSAGE MANAGER</strong><br>
-          <small>PUBLIC + PRIVATE NOTES</small>
+          <small>PUBLIC / HIDDEN MESSAGES</small>
         </div>
         <button id="message-manager-close" type="button">×</button>
       </div>
@@ -132,7 +153,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20260818-imgfix2"></script><script src="app.js?v=food-bag1"></script>
-  <script src="supabase-site.js?v=food-bag1"></script><script src="saved-layouts.js?v=20260818-imgfix2"></script><script src="page-editor.js?v=20260902-homeedit4"></script>
+  <script src="supabase-site.js?v=guestbook-moderation1"></script><script src="saved-layouts.js?v=20260818-imgfix2"></script><script src="page-editor.js?v=20260902-homeedit4"></script>
 <script src="boot-ready.js?v=20260818-imgfix2"></script><script src="site-fonts.js?v=4-dark"></script><script>
 (()=> {
  const layer=document.getElementById('kibble-layer'), count=document.getElementById('bowl-count'), pages=document.getElementById('rope-pages'), prev=document.getElementById('rope-prev'),next=document.getElementById('rope-next'),pageLabel=document.getElementById('rope-page-label');
