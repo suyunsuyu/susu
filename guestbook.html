@@ -17,7 +17,7 @@ body.guestbook-light .guestbook-intro{margin-bottom:20px}
 .guestbook-light .guest-scene-image{position:absolute;top:0;left:0;display:block;width:100%;height:auto;aspect-ratio:1710/920;margin:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .guestbook-light .guest-scene-image path{fill:#b9b9b9;stroke:none;fill-rule:evenodd;shape-rendering:geometricPrecision}
 .guestbook-light .sketch-kibble-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.guestbook-light .sketch-kibble-layer .rope-toy{position:absolute;left:var(--toy-x);top:var(--toy-y);width:var(--toy-w);height:auto;aspect-ratio:var(--toy-aspect);transform:translateX(-50%);transform-origin:50% 0;display:block;background:none!important;border:0;padding:0;cursor:pointer;pointer-events:auto;filter:none!important;animation:none}
+.guestbook-light .sketch-kibble-layer .rope-toy{position:absolute;left:var(--toy-x);top:var(--toy-y);width:var(--toy-w);height:var(--toy-h);aspect-ratio:auto;transform:translateX(-50%);transform-origin:50% 0;display:block;background:none!important;border:0;padding:0;cursor:pointer;pointer-events:auto;filter:none!important;animation:none}
 .guestbook-light .rope-toy svg{display:block;width:100%;height:100%;overflow:visible}
 .guestbook-light .rope-toy svg path,.guestbook-light .rope-toy svg circle,.guestbook-light .rope-toy svg ellipse{fill:none;stroke:#999;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .guestbook-light .rope-toy:hover svg path,.guestbook-light .rope-toy:hover svg circle,.guestbook-light .rope-toy:hover svg ellipse{stroke:#666}
@@ -183,18 +183,35 @@ body.memory-focused>.site-copyright{visibility:hidden}
  const rope=[[44,250],[70,269],[100,283.75],[125,293.75],[180,307.75],[205,312.25],[235,317.25],[290,322.75],[310,323.25],[345,323.25],[397,323],[422,322],[466,317],[488,311],[510,304.25],[540,290.5],[560,279.5],[610,247.25],[650,214],[660,206.25],[710,169.75],[748,138.5],[760,127.25],[774,117]];
  function ropeY(x){for(let i=1;i<rope.length;i++){const [a,b]=rope[i-1],[c,d]=rope[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return rope[rope.length-1][1]}
  let current=0,animateNew=false,known=new WeakSet(),lastButtons=[];
+ const ropeLengths=new WeakMap();
+ function shuffle(values){for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}return values}
+ // Randomize in three length tiers, with no repeated tier within each
+ // group of three and no repeated band within each group of nine.
+ function randomRopeLengths(n){
+  const result=[];
+  while(result.length<n){
+   const bands=[shuffle([0,1,2]),shuffle([3,4,5]),shuffle([6,7,8])];
+   for(let i=0;i<3;i++){
+    const group=shuffle(bands.map(tier=>18+tier[i]*23+Math.floor(Math.random()*12)));
+    result.push(...group);
+   }
+  }
+  return result.slice(0,n)
+ }
  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
  function layout(){
   const buttons=Array.from(layer.querySelectorAll('button.kibble'));
   const mobile=layer.clientWidth<620,slots=mobile?[205,650,100,748,310,540]:[220,595,70,745,365,520,145,670,295],n=slots.length;
   const total=Math.max(1,Math.ceil(buttons.length/n));current=Math.min(current,total-1);
+  const fresh=buttons.filter(btn=>!ropeLengths.has(btn)),lengths=randomRopeLengths(fresh.length);
+  fresh.forEach((btn,i)=>ropeLengths.set(btn,lengths[i]));
   for(let i=0;i<buttons.length;i++){
    const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
-   // Independently seeded rope lengths: short, medium and long variations.
-   // Stable for each message across refreshes and viewport changes.
-   const charm=seed%charms.length,len=18+(hash('rope-length:'+seed)%201),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
+   // Each newly rendered toy has a fresh random length. A resize alone
+   // does not change lengths or rerender the SVG.
+   const charm=seed%charms.length,len=ropeLengths.get(btn),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
    btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
-   btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-aspect','100 / '+height);
+   btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-h',width*height/100/550*100+'%');
    if(!known.has(btn)){
     const attachment=[20,19,19,17,16,8,29,13,15,4,29,20,5,18,29,17,12,12,12,24,14,17,17,12,15,29,17,15][charm];
     const string='M50 0 C38 '+len*.20+' 62 '+len*.24+' 50 '+len*.44+' S39 '+len*.73+' 50 '+len+' L50 '+(len+attachment);
