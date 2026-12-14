@@ -223,7 +223,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <dialog id="umi-profile-dialog" aria-labelledby="umi-profile-title">
  <button id="umi-profile-close" type="button" aria-label="Close profile">×</button>
  <div class="umi-profile-layout">
-  <div class="umi-profile-portrait"><img src="assets/umi-profile-portrait.svg?v=correct-pastel-20261214" alt="Portrait of Umi"></div>
+  <div class="umi-profile-portrait"><img src="assets/umi-profile-portrait.svg?v=birthday-line-20261214" alt="Portrait of Umi"></div>
   <div class="umi-profile-content">
    <div id="umi-profile-read">
     <p class="umi-profile-kicker">MY CAT / PROFILE</p>
@@ -543,7 +543,7 @@ const pieces=[
  ['tiger','Tiger suit',.78,.64,14,false,480,404],['bed','Scratching bed',.27,.83,15,false,480,385],
  ['dragonfly','Dragonfly',.85,.19,12,true,480,426],['caterpillar','Caterpillar',.9,.5,11,false,207,480],
  ['fish','Fish',.12,.79,16,false,480,184],['spring','Spring toy',.12,.39,10,false,262,417],
- ['umi-profile','UMI · Profile',.52,.83,24,true,270,360]
+ ['umi-profile','UMI · Profile',.52,.83,24,true,716,866]
 ];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let saved={},draft=null,revision='',busy=false,admin=false,ready=false,drag=null;
@@ -630,7 +630,7 @@ try{
  const [art]=await Promise.all([readArt('assets/home-line-paths.json'),window.SUY_SITE_READY]);
  function drawing(id){
  const ns='http://www.w3.org/2000/svg';
- if(id==='umi-profile'){const svg=document.createElementNS(ns,'svg'),image=document.createElementNS(ns,'image');svg.setAttribute('viewBox','0 0 270 360');svg.setAttribute('aria-hidden','true');image.setAttribute('width','270');image.setAttribute('height','360');image.setAttribute('href','assets/umi-profile-portrait.svg?v=correct-pastel-20261214');svg.append(image);return svg}
+ if(id==='umi-profile'){const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','230 0 716 866');svg.setAttribute('aria-hidden','true');path.setAttribute('class','ornament-line');path.setAttribute('d',"M692 35 C695 14 717 8 732 18 C748 25 752 45 742 53 C729 63 702 60 695 48 Q689 43 692 35 M718 58 C704 122 688 203 669 267 Q709 274 758 263 C747 193 741 106 722 59 M699 140 Q719 144 738 141 M694 162 Q719 166 742 159 M676 246 Q715 249 754 246 M619 292 C612 278 613 241 615 215 Q622 175 648 222 Q662 244 670 263 M759 253 Q773 217 784 197 Q802 170 807 209 L818 311 M668 267 C633 285 613 320 611 351 Q607 391 623 420 C644 451 699 457 742 450 C794 440 826 412 833 380 Q842 335 803 286 Q785 263 758 253 M664 305 Q673 323 674 342 Q674 354 682 357 M743 297 Q753 320 752 331 Q753 337 757 342 M690 382 Q710 371 733 377 Q733 389 721 406 Q706 397 690 382 M584 378 Q634 375 701 390 M580 417 Q637 393 708 390 M631 463 Q672 414 710 390 M724 387 Q766 373 807 343 M729 391 Q789 394 829 372 M726 399 Q773 409 845 430 M668 478 Q671 540 673 602 C677 666 707 712 750 719 C795 729 837 709 849 663 C874 590 844 531 806 465 M668 492 Q629 496 586 504 L585 483 Q582 464 569 464 Q556 459 558 472 L562 502 Q563 510 551 516 C537 523 540 546 540 557 Q540 583 564 582 Q580 584 596 558 L668 539 M826 493 Q853 500 880 542 L929 624 Q940 645 928 659 Q924 666 901 663 Q882 662 876 638 L864 599 M741 549 Q726 566 740 613 Q751 653 775 652 Q796 655 796 629 Q799 560 776 541 M719 706 Q710 737 692 749 Q659 766 663 781 Q669 799 707 798 Q756 801 774 773 L777 724 M819 715 Q819 748 819 776 L804 790 Q793 803 807 811 Q827 821 859 811 Q890 803 888 775 L887 714 Q883 692 860 680 M309 714 L305 642 Q305 600 347 600 L466 600 Q505 600 506 645 L505 704 Q502 715 489 715 M240 840 L240 777 Q239 720 296 715 L504 714 Q567 715 569 769 L569 838 Q569 852 555 853 L257 853 Q241 853 240 840 Z M336 632 Q329 599 315 563 Q301 543 294 526 Q287 508 305 506 Q320 506 318 523 L318 564 M419 620 L419 575 M333 548 Q339 521 373 514 L438 505 Q463 502 478 521 Q468 550 432 567 Q384 581 350 569 Q329 565 333 548 Z M378 514 Q393 534 395 571 M411 531 L445 531 Q445 549 435 550 Q423 547 411 531 Z M477 521 L506 489 L506 543 Z M264 788 Q266 773 286 767 Q304 764 315 781 Q304 807 279 807 Q262 807 263 791 M315 781 L335 751 L341 802 Z M382 787 Q385 771 408 766 Q431 762 441 777 Q428 806 406 805 Q380 806 382 787 M440 777 L454 735 L466 793 Z M503 782 Q509 763 530 759 Q545 756 553 768 Q544 800 521 798 Q503 799 503 782 M552 768 L564 745");svg.append(path);return svg}
  const [width,height,data]=art[id];
  const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','-1 -1 '+(width+2)+' '+(height+2));svg.setAttribute('aria-hidden','true');
