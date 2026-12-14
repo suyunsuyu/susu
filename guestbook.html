@@ -183,33 +183,24 @@ body.memory-focused>.site-copyright{visibility:hidden}
  const rope=[[44,250],[70,269],[100,283.75],[125,293.75],[180,307.75],[205,312.25],[235,317.25],[290,322.75],[310,323.25],[345,323.25],[397,323],[422,322],[466,317],[488,311],[510,304.25],[540,290.5],[560,279.5],[610,247.25],[650,214],[660,206.25],[710,169.75],[748,138.5],[760,127.25],[774,117]];
  function ropeY(x){for(let i=1;i<rope.length;i++){const [a,b]=rope[i-1],[c,d]=rope[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return rope[rope.length-1][1]}
  let current=0,animateNew=false,known=new WeakSet(),lastButtons=[];
- const ropeLengths=new WeakMap();
- function shuffle(values){for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}return values}
- // Randomize in three length tiers, with no repeated tier within each
- // group of three and no repeated band within each group of nine.
- function randomRopeLengths(n){
-  const result=[];
-  while(result.length<n){
-   const bands=[shuffle([0,1,2]),shuffle([3,4,5]),shuffle([6,7,8])];
-   for(let i=0;i<3;i++){
-    const group=shuffle(bands.map(tier=>18+tier[i]*23+Math.floor(Math.random()*12)));
-    result.push(...group);
-   }
-  }
-  return result.slice(0,n)
+ // Stable, independent pseudo-random length per message.
+ function stableRopeLength(seed){
+  let h=hash('toy-rope-length-v4:'+seed);
+  h=Math.imul(h^(h>>>16),0x7feb352d);
+  h=Math.imul(h^(h>>>15),0x846ca68b);
+  h=(h^(h>>>16))>>>0;
+  return 18+h%196;
  }
  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
  function layout(){
   const buttons=Array.from(layer.querySelectorAll('button.kibble'));
   const mobile=layer.clientWidth<620,slots=mobile?[205,650,100,748,310,540]:[220,595,70,745,365,520,145,670,295],n=slots.length;
   const total=Math.max(1,Math.ceil(buttons.length/n));current=Math.min(current,total-1);
-  const fresh=buttons.filter(btn=>!ropeLengths.has(btn)),lengths=randomRopeLengths(fresh.length);
-  fresh.forEach((btn,i)=>ropeLengths.set(btn,lengths[i]));
   for(let i=0;i<buttons.length;i++){
    const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
-   // Each newly rendered toy has a fresh random length. A resize alone
-   // does not change lengths or rerender the SVG.
-   const charm=seed%charms.length,len=ropeLengths.get(btn),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
+   // A message keeps its assigned length across refreshes, devices,
+   // viewport changes and the arrival of other messages.
+   const charm=seed%charms.length,len=stableRopeLength(seed),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
    btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
    btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-h',width*height/100/550*100+'%');
    if(!known.has(btn)){
