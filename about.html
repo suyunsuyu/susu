@@ -148,6 +148,35 @@ body.memory-focused>.site-copyright{visibility:hidden}
 #decor-separate-photos .photo-load-error{font:11px/1.4 'Courier New',monospace;color:#999;text-align:center;padding:4px}
 @media(prefers-reduced-motion:reduce){#decor-separate-photos .memory-photo-cell,#decor-separate-photos img{animation:none!important;opacity:1;transform:none}}
 </style>
+<style id="umi-profile-styles">
+#decor-profile-tools{border-top:1px solid #e5e5e5;padding-top:10px}
+#decor-profile-tools button{width:100%;font:inherit;padding:7px 9px}
+.home-ornament[data-piece="umi-profile"]{mix-blend-mode:multiply}
+#umi-profile-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(790px,calc(100vw - 36px));max-width:none;max-height:calc(100dvh - 36px);padding:clamp(24px,4vw,44px);border:0;background:#fff;color:#666;box-shadow:none;font:14px/1.65 Arial,Helvetica,sans-serif;overflow:auto;overscroll-behavior:contain}
+#umi-profile-dialog::backdrop{background:#fffc;backdrop-filter:blur(3px)}
+#umi-profile-dialog [hidden],#decor-profile-tools[hidden],#decor-media-editor[hidden]{display:none!important}
+#umi-profile-close{position:absolute;right:13px;top:9px;border:0;background:transparent;color:#777;font:24px/1 Arial,sans-serif;cursor:pointer;z-index:1}
+.umi-profile-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(20px,4vw,46px)}
+.umi-profile-portrait img{display:block;width:100%;height:auto;max-height:55dvh;object-fit:contain}
+.umi-profile-content{min-width:0}
+.umi-profile-kicker{font:11px/1.5 'Courier New',monospace;letter-spacing:.12em;color:#999;margin:0 0 12px}
+#umi-profile-title{font:400 clamp(26px,4vw,38px)/1.15 Arial,sans-serif;letter-spacing:.06em;color:#555;margin:0 0 24px;overflow-wrap:anywhere}
+#umi-profile-details{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;margin:0 0 22px}
+#umi-profile-details dt{font:600 12px/1.65 Arial,sans-serif;color:#666;text-transform:uppercase}
+#umi-profile-details dd{margin:0;overflow-wrap:anywhere}
+#umi-profile-intro{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 20px}
+#umi-profile-intro:empty,#umi-profile-status:empty,#umi-profile-details:empty{display:none}
+#umi-profile-dialog button:not(#umi-profile-close){border:1px solid #ddd;background:#fff;color:#555;font:inherit;padding:6px 10px;cursor:pointer}
+#umi-profile-form{display:grid;gap:10px}
+#umi-profile-form h2{font:600 15px/1.5 Arial,sans-serif;color:#555;margin:0 0 4px}
+#umi-profile-form label{display:grid;gap:3px;color:#666;font:12px/1.5 Arial,sans-serif}
+#umi-profile-form input,#umi-profile-form textarea{box-sizing:border-box;width:100%;min-width:0;font:14px/1.5 Arial,sans-serif;padding:7px;border:1px solid #ddd;border-radius:0;color:#555;background:#fff}
+#umi-profile-form textarea{resize:vertical;min-height:100px}
+.umi-profile-actions{display:flex;justify-content:flex-end;gap:8px}
+#umi-profile-status{margin:10px 0 0;font:12px/1.5 Arial,sans-serif;color:#777;overflow-wrap:anywhere}
+@media(max-width:600px){#umi-profile-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:24px 18px}.umi-profile-layout{grid-template-columns:1fr;gap:12px}.umi-profile-portrait img{height:min(28dvh,200px);width:auto;max-width:100%;margin:auto}#umi-profile-title{margin-bottom:16px}}
+@media(orientation:landscape) and (max-height:540px){#umi-profile-dialog{padding:20px 24px}.umi-profile-layout{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}.umi-profile-portrait img{max-height:65dvh}}
+</style>
 </head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Umi’s interactive room">
@@ -174,6 +203,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <div class="media-admin-slot"><span>VIDEO</span><small id="decor-video-status"></small><input id="decor-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="Choose video"><button id="decor-video-remove" type="button">Remove video</button></div>
 <div id="decor-media-actions"><button id="decor-media-preview" type="button">Preview</button></div>
 </section>
+<section id="decor-profile-tools" hidden><button id="decor-profile-open" type="button">Edit cat profile</button></section>
 <footer><button id="decor-cancel" type="button">Cancel</button><button id="decor-save" type="button">Save</button></footer>
 <div id="decor-feedback" role="status"></div></section>
 <div id="decor-memory-stage" hidden><button id="decor-memory-subject" type="button" aria-label="Close memory"></button></div>
@@ -190,6 +220,33 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <button type="button" data-type="video" aria-label="Video" title="Video" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="m10 8 6 4-6 4z"/></svg></button>
 </div>
 </dialog>
+<dialog id="umi-profile-dialog" aria-labelledby="umi-profile-title">
+ <button id="umi-profile-close" type="button" aria-label="Close profile">×</button>
+ <div class="umi-profile-layout">
+  <div class="umi-profile-portrait"><img src="assets/umi-profile-portrait.svg" alt="Portrait of Umi"></div>
+  <div class="umi-profile-content">
+   <div id="umi-profile-read">
+    <p class="umi-profile-kicker">MY CAT / PROFILE</p>
+    <h1 id="umi-profile-title">UMI</h1>
+    <dl id="umi-profile-details"></dl>
+    <p id="umi-profile-intro"></p>
+    <button id="umi-profile-edit" type="button" hidden>Edit profile</button>
+   </div>
+   <form id="umi-profile-form" hidden>
+    <h2>Edit cat profile</h2>
+    <label>Name<input name="name" maxlength="60" required></label>
+    <label>Breed<input name="breed" maxlength="100"></label>
+    <label>Birthday<input name="birthday" type="date"></label>
+    <label>Gender<input name="gender" maxlength="50"></label>
+    <label>Favorite things<input name="likes" maxlength="250"></label>
+    <label>Personality<input name="personality" maxlength="250"></label>
+    <label>About me<textarea name="intro" rows="5" maxlength="6000"></textarea></label>
+    <div class="umi-profile-actions"><button id="umi-profile-cancel" type="button">Cancel</button><button type="submit">Save</button></div>
+   </form>
+   <p id="umi-profile-status" role="status" aria-live="polite"></p>
+  </div>
+ </div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20260818-imgfix2"></script>
@@ -198,7 +255,62 @@ body.memory-focused>.site-copyright{visibility:hidden}
 
 <script>(async()=>{
 const key='home-decoration-layout',api=window.SUY_ADMIN;
+const catProfileKey='umi-cat-profile';
 const byId=id=>document.getElementById(id);
+const profileDialog=byId('umi-profile-dialog'),profileForm=byId('umi-profile-form'),profileRead=byId('umi-profile-read'),profileStatus=byId('umi-profile-status'),profileEdit=byId('umi-profile-edit');
+const profileFields={name:60,breed:100,birthday:10,gender:50,likes:250,personality:250,intro:6000};
+const profileDefaults={name:'UMI',breed:'',birthday:'',gender:'',likes:'',personality:'',intro:'',revision:''};
+let catProfile={...profileDefaults},profileLoaded=false,profileBusy=false,profileEditing=false,profileGeneration=0;
+function normalizeProfile(value){
+ const next={...profileDefaults};for(const [k,max] of Object.entries(profileFields))if(typeof value?.[k]==='string')next[k]=value[k].slice(0,max);
+ if(!next.name.trim())next.name='UMI';if(next.birthday&&!/^\d{4}-\d{2}-\d{2}$/.test(next.birthday))next.birthday='';
+ next.revision=typeof value?.revision==='string'?value.revision:'';return next
+}
+function drawProfile(){
+ byId('umi-profile-title').textContent=catProfile.name;
+ const details=byId('umi-profile-details');details.replaceChildren();
+ for(const [key,label] of [['breed','Breed'],['birthday','Birthday'],['gender','Gender'],['likes','Likes'],['personality','Personality']]){
+  if(!catProfile[key].trim())continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=catProfile[key];details.append(dt,dd)
+ }
+ byId('umi-profile-intro').textContent=catProfile.intro;profileEdit.hidden=!profileLoaded||!window.SUY_IS_ADMIN
+}
+function setProfileEditing(on){
+ profileEditing=on;profileRead.hidden=on;profileForm.hidden=!on;
+ if(on){for(const k of Object.keys(profileFields))profileForm.elements.namedItem(k).value=catProfile[k]}
+ drawProfile()
+}
+function setProfileBusy(on){profileBusy=on;for(const el of profileForm.elements)el.disabled=on;profileEdit.disabled=on;byId('umi-profile-close').disabled=on}
+async function openCatProfile(editDirect=false){
+ if(profileBusy)return;
+ if(mediaDialog.open)mediaDialog.close();
+ const generation=++profileGeneration;profileLoaded=false;setProfileEditing(false);profileStatus.textContent='Loading…';if(!profileDialog.open)profileDialog.showModal();
+ try{
+  const data=await api.loadContent(catProfileKey);
+  if(generation!==profileGeneration||!profileDialog.open)return;
+  catProfile=normalizeProfile(data);profileLoaded=true;drawProfile();profileStatus.textContent='';
+  if(editDirect&&window.SUY_IS_ADMIN&&await api.isAdmin()&&generation===profileGeneration&&profileDialog.open)setProfileEditing(true)
+ }catch(err){if(generation===profileGeneration&&profileDialog.open)profileStatus.textContent='Could not load profile. Please reopen.'}
+}
+profileEdit.onclick=async()=>{if(!profileLoaded||profileBusy||!await api.isAdmin()||!profileDialog.open)return;profileStatus.textContent='';setProfileEditing(true);profileForm.elements.namedItem('name').focus()};
+byId('umi-profile-cancel').onclick=()=>{if(!profileBusy){setProfileEditing(false);profileStatus.textContent=''}};
+byId('umi-profile-close').onclick=()=>{if(!profileBusy)profileDialog.close()};
+profileDialog.addEventListener('cancel',e=>{if(profileBusy)e.preventDefault()});
+profileDialog.addEventListener('click',e=>{if(e.target===profileDialog&&!profileBusy){const b=profileDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)profileDialog.close()}});
+profileDialog.addEventListener('close',()=>{++profileGeneration;profileLoaded=false;setProfileEditing(false);profileStatus.textContent=''});
+profileForm.onsubmit=async e=>{
+ e.preventDefault();if(profileBusy||!profileLoaded||!profileEditing||!profileForm.reportValidity())return;
+ const next={};for(const k of Object.keys(profileFields))next[k]=profileForm.elements.namedItem(k).value.trim().slice(0,profileFields[k]);
+ if(!next.name){profileStatus.textContent='Name is required.';return}
+ setProfileBusy(true);profileStatus.textContent='Saving…';
+ try{
+  if(!await api.isAdmin())throw Error('Admin login required.');
+  const latest=await api.loadContent(catProfileKey);
+  if((latest?.revision||'')!==catProfile.revision)throw Error('Profile changed elsewhere. Reopen before editing.');
+  next.revision=crypto.randomUUID();await api.saveContent(catProfileKey,next);catProfile=normalizeProfile(next);setProfileEditing(false);profileStatus.textContent='Saved.'
+ }catch(err){profileStatus.textContent=err.message||'Unable to save profile.'}finally{setProfileBusy(false)}
+};
+document.addEventListener('suyoon-admin-state',e=>{if(!e.detail.admin){setProfileEditing(false);profileStatus.textContent=''}drawProfile()});
+byId('decor-profile-open').onclick=()=>{if(window.SUY_IS_ADMIN)openCatProfile(true)};
 const layer=byId('decoration-layer'),panel=byId('decor-tools'),open=byId('decor-open'),list=byId('decor-list'),size=byId('decor-size'),feedback=byId('decor-feedback');
 const angle=byId('decor-angle'),angleValue=byId('angle-value');
 const mediaPreview=byId('decor-media-preview'),mediaTypes=['image','video'];
@@ -408,6 +520,7 @@ function showMedia(id,media,preview=false){
 function resetCamera(){camera.classList.remove('focusing');camera.style.transform='';cameraBusy=false}
 function focusMemory(id,event){
  if(draft)return;
+ if(id==='umi-profile'){openCatProfile(false);return}
  if(mediaDialog.open&&activeMemory===id){mediaDialog.close();return}
  const target=nodes.get(id);if(!target||target.hidden)return;
  resetCamera();showMedia(id,saved[id].media);
@@ -429,7 +542,8 @@ const pieces=[
  ['apple','Apple',.88,.25,11,false,426,404],['mouse','Mouse',.86,.79,14,true,480,165],
  ['tiger','Tiger suit',.78,.64,14,false,480,404],['bed','Scratching bed',.27,.83,15,false,480,385],
  ['dragonfly','Dragonfly',.85,.19,12,true,480,426],['caterpillar','Caterpillar',.9,.5,11,false,207,480],
- ['fish','Fish',.12,.79,16,false,480,184],['spring','Spring toy',.12,.39,10,false,262,417]
+ ['fish','Fish',.12,.79,16,false,480,184],['spring','Spring toy',.12,.39,10,false,262,417],
+ ['umi-profile','UMI · Profile',.52,.83,24,true,270,360]
 ];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let saved={},draft=null,revision='',busy=false,admin=false,ready=false,drag=null;
@@ -487,13 +601,15 @@ function paint(){
  el.hidden=!p.show;
  const selected=!!draft&&selectedId===id;
  el.classList.toggle('selected',selected);el.lastChild.hidden=!selected;
- const clickable=!draft&&p.show;el.classList.toggle('visitor-interactive',clickable);el.classList.toggle('has-media',clickable&&hasMedia(p.media));
- if(clickable){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','View '+pieces.find(piece=>piece[0]===id)[1]+' memory');el.setAttribute('aria-haspopup','dialog')}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');el.removeAttribute('aria-haspopup')}
+ const clickable=!draft&&p.show;el.classList.toggle('visitor-interactive',clickable);el.classList.toggle('has-media',clickable&&(id==='umi-profile'||hasMedia(p.media)));
+ if(clickable){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',id==='umi-profile'?'View Umi’s profile':'View '+pieces.find(piece=>piece[0]===id)[1]+' memory');el.setAttribute('aria-haspopup','dialog')}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');el.removeAttribute('aria-haspopup')}
  }
  layer.classList.toggle('editing',!!draft&&!busy);
  if(draft){angle.value=draft[selectedId].angle;angleValue.textContent=angle.value+'°';size.max=maxSize(selectedId);size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show;button.title=mediaTypes.some(type=>pendingFor(id,type))||hasMedia(draft[id].media)?'Media attached':''}}
  panel.hidden=!draft||collapsed;open.hidden=!admin||!!draft&&!collapsed;open.disabled=!ready;
  for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy;
+ const profileSelected=!!draft&&selectedId==='umi-profile';
+ byId('decor-media-editor').hidden=profileSelected;byId('decor-profile-tools').hidden=!profileSelected;
  const media=draft?.[selectedId]?.media;
  const photos=media?.images||[],pendingImages=draft?imagePending(selectedId):[],photoCount=photos.length+pendingImages.length;
  const imageControls=mediaInputs.image,photoList=byId('decor-image-list');
@@ -513,7 +629,9 @@ try{
  const readArt=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Artwork unavailable');return r.json()};
  const [art]=await Promise.all([readArt('assets/home-line-paths.json'),window.SUY_SITE_READY]);
  function drawing(id){
- const [width,height,data]=art[id],ns='http://www.w3.org/2000/svg';
+ const ns='http://www.w3.org/2000/svg';
+ if(id==='umi-profile'){const svg=document.createElementNS(ns,'svg'),image=document.createElementNS(ns,'image');svg.setAttribute('viewBox','0 0 270 360');svg.setAttribute('aria-hidden','true');image.setAttribute('width','270');image.setAttribute('height','360');image.setAttribute('href','assets/umi-profile-portrait.svg');svg.append(image);return svg}
+ const [width,height,data]=art[id];
  const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','-1 -1 '+(width+2)+' '+(height+2));svg.setAttribute('aria-hidden','true');
  path.setAttribute('class','ornament-line');path.setAttribute('d',data);svg.append(path);return svg
@@ -525,7 +643,7 @@ try{
  button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);list.append(row);rows.set(id,{button,check});
  const el=document.createElement('div'),img=drawing(id),handle=document.createElement('span');
  el.className='home-ornament';el.dataset.piece=id;handle.className='resize-ornament';handle.hidden=true;
- const hit=img.firstElementChild.cloneNode(true);hit.setAttribute('class','ornament-hit');img.append(hit);
+ if(id!=='umi-profile'){const hit=img.firstElementChild.cloneNode(true);hit.setAttribute('class','ornament-hit');img.append(hit)}
  el.hidden=true;el.append(img,handle);nodes.set(id,el);layer.append(el);
  const activate=e=>{if(!draft&&saved[id]?.show)focusMemory(id,e)};
  el.addEventListener('click',e=>{if(!draft){e.stopPropagation();activate(e)}});el.addEventListener('keydown',e=>{if(!draft&&saved[id]?.show&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}})
