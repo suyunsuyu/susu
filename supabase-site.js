@@ -272,7 +272,7 @@
     }
     async function fetchMessages(includePrivate=false){let q=sb.from('guestbook_messages').select('*').order('created_at',{ascending:false});if(!includePrivate)q=q.eq('is_private',false);const{data,error}=await q;if(error)throw error;return data||[]}
     function openMessage(x,index,total){
-      $('#message-dialog-name').textContent=x.name||'ANONYMOUS';$('#message-dialog-date').textContent=new Date(x.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+      $('#message-dialog-name').textContent=x.name||'ANONYMOUS';$('#message-dialog-name').hidden=false;$('#message-dialog-date').textContent=new Date(x.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
       const text=$('#message-dialog-text'),st=cleanStyle(x.text_style);text.textContent=x.message||'';text.style.fontFamily=fontMap[st.font];text.style.fontSize=`${st.size}px`;text.style.color=st.color;
       const image=$('#message-dialog-image'),drawing=$('#message-dialog-drawing');
       if(x.media_url){image.src=x.media_url;image.hidden=false}else{image.hidden=true;image.removeAttribute('src')}
@@ -294,16 +294,22 @@
     const feed = form.querySelector('button[type="submit"]');
     if (feed) feed.disabled = false;
     let saving = false;
+    const nameInput=$('#message-name'),anonymousInput=$('#message-anonymous');
+    function syncAnonymous(){if(!nameInput||!anonymousInput)return;nameInput.disabled=anonymousInput.checked;nameInput.required=!anonymousInput.checked;nameInput.setCustomValidity('');}
+    if(anonymousInput&&nameInput){anonymousInput.addEventListener('change',syncAnonymous);nameInput.addEventListener('input',()=>nameInput.setCustomValidity(''));syncAnonymous();}
     form.onsubmit=async e=>{
       e.preventDefault();const message=$('#message-body').value.trim();if(!message || saving)return;
+      const anonymous=!!anonymousInput?.checked,author=anonymous?'':(nameInput?.value.trim()||'');
+      if(anonymousInput&&!anonymous&&!author){nameInput.setCustomValidity('Please enter your name or select Anonymous.');nameInput.reportValidity();return;}
+      if(author.length>40){nameInput.setCustomValidity('Please enter a name of up to 40 characters.');nameInput.reportValidity();return;}
       saving=true;
       if(feed) feed.disabled=true;
       $('#form-status').textContent='SAVING...';
       try{
         const file=$('#message-image')?.files?.[0];const media_url=file?await uploadGuestFile(file,'images'):'';const drawing_url=await uploadCanvas(canvas);
-        const payload={name:$('#message-name')?.value.trim() || '',message,is_private:$('#message-private')?.checked || false,media_url,drawing_url,text_style:cleanStyle({font:$('#message-font')?.value,size:$('#message-size')?.value,color:$('#message-color')?.value})};
+        const payload={name:author,message,is_private:$('#message-private')?.checked || false,media_url,drawing_url,text_style:cleanStyle({font:$('#message-font')?.value,size:$('#message-size')?.value,color:$('#message-color')?.value})};
         const{error}=await sb.from('guestbook_messages').insert(payload);if(error)throw error;
-        e.target.reset();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}
+        e.target.reset();syncAnonymous();if(canvas){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.dataset.empty='true'}
         if(!payload.is_private) form.dispatchEvent(new Event('guestbook-saved'));
         $('#form-status').textContent=payload.is_private?'PRIVATE NOTE SAVED.':'A NEW CAT FOOD DROPPED.';await render();setTimeout(()=>$('#form-status').textContent='',2200);
       }catch(err){$('#form-status').textContent='SAVE FAILED: '+err.message}finally{saving=false;if(feed)feed.disabled=false}
@@ -311,8 +317,32 @@
     $('#message-dialog-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
     $('#message-delete').onclick=async()=>{if(!await isAdmin())return;const id=$('#message-delete').dataset.id;if(!id||!confirm('Delete this message?'))return;const{error}=await sb.from('guestbook_messages').delete().eq('id',id);if(error){alert(error.message);return}dialog.close();await render()};
     const managerDialog=$('#message-manager-dialog');
-    async function renderManager(){if(!await isAdmin())return;const root=$('#message-manager-list'),xs=await fetchMessages(true);root.innerHTML=xs.length?xs.map(x=>`<div class="message-manager-row"><div><strong>${esc(x.name||'ANONYMOUS')}</strong> <small>${x.is_private?'PRIVATE':'PUBLIC'} · ${esc(new Date(x.created_at).toLocaleDateString())}</small><p>${esc(x.message||'')}</p></div><button type="button" data-delete-message="${esc(x.id)}">DELETE</button></div>`).join(''):'<div class="message-manager-empty">NO MESSAGES YET.</div>';root.querySelectorAll('[data-delete-message]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this message?'))return;const{error}=await sb.from('guestbook_messages').delete().eq('id',b.dataset.deleteMessage);if(error){alert(error.message);return}await render();await renderManager()})}
-    $('#message-manage').onclick=async()=>{if(!await isAdmin())return;await renderManager();managerDialog.showModal()};$('#message-manager-close').onclick=()=>managerDialog.close();managerDialog.addEventListener('click',e=>{if(e.target===managerDialog)managerDialog.close()});
+    const managerRoot=$('#message-manager-list');
+    let managerBusy=false;
+    function managerError(err){const p=document.createElement('p');p.className='message-manager-error';p.setAttribute('role','alert');p.textContent=err?.message||'Could not update message.';managerRoot.prepend(p)}
+    async function renderManager(){
+      if(!await isAdmin()){managerRoot.replaceChildren();if(managerDialog.open)managerDialog.close();return false;}
+      const xs=await fetchMessages(true);
+      managerRoot.innerHTML=xs.length?xs.map(x=>`<div class="message-manager-row"><div><strong>${esc(x.name||'ANONYMOUS')}</strong> <small class="message-visibility" data-hidden="${x.is_private?'true':'false'}">${x.is_private?'HIDDEN':'PUBLIC'} · ${esc(new Date(x.created_at).toLocaleDateString())}</small><p>${esc(x.message||'')}</p></div><div class="message-manager-actions"><button type="button" data-visibility-message="${esc(x.id)}" data-next-private="${x.is_private?'false':'true'}">${x.is_private?'MAKE PUBLIC':'HIDE'}</button><button type="button" data-delete-message="${esc(x.id)}">DELETE</button></div></div>`).join(''):'<div class="message-manager-empty">NO MESSAGES YET.</div>';
+      managerRoot.querySelectorAll('[data-visibility-message],[data-delete-message]').forEach(b=>b.onclick=async()=>{
+        if(managerBusy||!await isAdmin())return;
+        const id=b.dataset.visibilityMessage||b.dataset.deleteMessage;
+        if(!id)return;
+        const deleting=!!b.dataset.deleteMessage;
+        if(deleting&&!confirm('Delete this message?'))return;
+        managerBusy=true;managerRoot.querySelectorAll('button').forEach(el=>el.disabled=true);
+        try{
+          if(!await isAdmin())throw Error('Admin login required.');
+          const query=deleting?sb.from('guestbook_messages').delete().eq('id',id):sb.from('guestbook_messages').update({is_private:b.dataset.nextPrivate==='true'}).eq('id',id);
+          const {data,error}=await query.select('id').single();if(error)throw error;if(!data)throw Error('Message was not updated.');
+          await render();await renderManager();
+        }catch(err){managerError(err)}finally{managerBusy=false;managerRoot.querySelectorAll('button').forEach(el=>el.disabled=false)}
+      });
+      return true;
+    }
+    $('#message-manage').onclick=async()=>{if(!await isAdmin())return;try{if(await renderManager())managerDialog.showModal()}catch(err){alert(err.message||'Could not load messages.')}};
+    $('#message-manager-close').onclick=()=>managerDialog.close();managerDialog.addEventListener('click',e=>{if(e.target===managerDialog)managerDialog.close()});
+    document.addEventListener('suyoon-admin-state',e=>{if(!e.detail.admin){managerRoot.replaceChildren();if(managerDialog.open)managerDialog.close();}});
     await render();
   }
 
