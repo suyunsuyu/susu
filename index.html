@@ -82,7 +82,13 @@ body.cat-photo-page #corridor-thumbnails{
 body.cat-photo-page .cat-face-navigation{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top));flex-wrap:wrap}
 @media(orientation:landscape) and (max-height:540px){body.cat-photo-page .cat-face-navigation{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}}
 @media(max-width:380px){body.cat-photo-page .cat-face-navigation{gap:10px;letter-spacing:.025em}}
-</style></head>
+</style>
+<style id="site-copyright-style">
+body>.site-copyright{box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;width:max-content;max-width:calc(100% - 32px);padding:0 4px;margin:0;border:0;background:transparent;color:#999;font:400 10px/1.5 'Courier New',monospace;letter-spacing:.035em;text-align:center;pointer-events:none;white-space:nowrap}
+body.memory-focused>.site-copyright{visibility:hidden}
+@media(max-width:600px){body>.site-copyright{font-size:9px}}
+</style>
+</head>
 <body class="cat-photo-page">
 
 <nav class="cat-face-navigation" aria-label="Main navigation">
@@ -146,4 +152,6 @@ updatePlay();})();</script>
 <script src="cat-photo-gallery.js?v=6-no-frame"></script>
 <script src="home-cat-face.js?v=3-static"></script>
 
+
+<footer class="site-copyright">© 2026 Lee Su-yoon</footer>
 </body></html>
