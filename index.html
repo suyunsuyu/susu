@@ -87,7 +87,7 @@ body.cat-photo-page #cat-home-info{
  position:fixed;z-index:95;top:var(--info-top);right:max(var(--info-right),env(safe-area-inset-right));bottom:var(--info-bottom);left:auto;
  width:var(--info-width);max-width:calc(100vw - 36px);height:auto;margin:0;padding:0 10px 12px 0;box-sizing:border-box;
  color:#666;background:#fff;border:0;box-shadow:none;overflow:auto;overscroll-behavior:contain;
- font:400 11.5px/1.65 'Courier New',monospace;letter-spacing:0;text-align:left;overflow-wrap:anywhere;
+ font:400 14px/1.5 Arial,Helvetica,sans-serif;letter-spacing:0;text-align:left;overflow-wrap:anywhere;
  scrollbar-width:thin;scrollbar-color:#ddd transparent;animation:info-enter .22s ease-out;
 }
 #cat-home-info .info-row{display:block;margin:0 0 13px}
@@ -112,11 +112,20 @@ body.cat-photo-page #cat-home-info{
  body.cat-photo-page #cat-home-info{padding:14px 16px 10px;background:#fff}
 }
 @media(max-width:600px){
- body.cat-photo-page #cat-home-info{right:12px;left:12px;width:auto;max-width:none;top:max(52px,calc(env(safe-area-inset-top) + 40px));padding:16px 12px;font-size:12px}
+ body.cat-photo-page #cat-home-info{right:12px;left:12px;width:auto;max-width:none;top:max(52px,calc(env(safe-area-inset-top) + 40px));padding:16px 12px;font-size:14px}
 }
 @media(orientation:landscape) and (max-height:540px){
  body.cat-photo-page #cat-home-info{top:max(46px,calc(env(safe-area-inset-top) + 34px));bottom:max(26px,env(safe-area-inset-bottom))}
 }
+#info-edit-open,#info-edit-form button{font:400 14px/1.5 Arial,Helvetica,sans-serif;color:#555;border:1px solid #ddd;background:#fff;padding:8px 10px;cursor:pointer}
+#info-edit-open{display:block;margin:0 0 18px auto}
+#info-edit-form{display:grid;gap:12px}
+#info-edit-form label{display:grid;gap:5px;color:#666;font:inherit}
+#info-edit-form input,#info-edit-form textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #ddd;border-radius:0;background:white;color:#555;font:inherit;padding:8px;letter-spacing:0}
+#info-edit-form textarea{resize:vertical;min-height:160px;max-height:65vh}
+.info-editor-actions{display:flex;justify-content:flex-end;gap:8px}
+#info-edit-status{font:12px/1.5 Arial,Helvetica,sans-serif;color:#777;margin:12px 0 0;overflow-wrap:anywhere}
+#info-edit-status:empty{display:none}
 @media(prefers-reduced-motion:reduce){#cat-home-info{animation:none}}
 </style>
 </head>
@@ -142,16 +151,29 @@ body.cat-photo-page #cat-home-info{
 </section>
 </main>
 <aside id="cat-home-info" aria-label="Information about this website" hidden>
-  <div class="info-row"><span class="info-label">NAME:</span> <span>LIN KEN/LEE SOO YUNG</span></div>
-  <div class="info-row"><span class="info-label">CONTACT:</span> <a href="https://www.instagram.com/dltndbsl/" target="_blank" rel="noopener noreferrer">INS</a><span aria-hidden="true"> / </span><a href="mailto:linken0w0@gmail.com">EMAIL</a></div>
+  <button id="info-edit-open" type="button" hidden>Edit info</button>
+  <div id="info-public-content">
+  <div class="info-row"><span class="info-label">NAME:</span> <span id="info-name">LIN KEN/LEE SOO YUNG</span></div>
+  <div class="info-row"><span class="info-label">CONTACT:</span> <a id="info-instagram" href="https://www.instagram.com/dltndbsl/" target="_blank" rel="noopener noreferrer">INS</a><span aria-hidden="true"> / </span><a id="info-email" href="mailto:linken0w0@gmail.com">EMAIL</a></div>
   <section class="info-story" aria-labelledby="info-story-title">
     <h2 id="info-story-title">ABOUT THIS SITE:</h2>
-    <h3>Why Did I Create This Website?</h3>
-    <p>I'm a pretty boring person.</p>
+    <h3 id="info-story-heading">Why Did I Create This Website?</h3>
+    <div id="info-story-body"><p>I'm a pretty boring person.</p>
     <p>I've always admired people who have their own hobbies or things they truly love. They can spend hours doing what they enjoy and find happiness in those little moments. Compared to others, I don't really have any particular hobbies. If I had to name a few, I'd probably say eating, sleeping, and enjoying a peaceful life.</p>
     <p>But I've always wanted to try new things. I like learning a little bit of everything, even if I never become particularly good at any of it. One day, I suddenly decided that I wanted to learn how to build a website. The problem was, I didn't really have anything interesting to share. But then, a little kitten came into my life. He's a very special and precious little existence to me. So I thought, if I was going to make a website, why not make it about him?</p>
-    <p>Through the little moments of his everyday life, I could also share a small part of my own.</p>
+    <p>Through the little moments of his everyday life, I could also share a small part of my own.</p></div>
   </section>
+  </div>
+  <form id="info-edit-form" hidden>
+    <label>Name<input name="name" maxlength="160" required></label>
+    <label>Instagram URL<input name="instagram" type="url" maxlength="500" required></label>
+    <label>Email<input name="email" type="email" maxlength="254" required></label>
+    <label>Section title<input name="section" maxlength="100" required></label>
+    <label>Story title<input name="heading" maxlength="250"></label>
+    <label>About this site<textarea name="story" rows="14" maxlength="20000" required></textarea></label>
+    <div class="info-editor-actions"><button type="button" id="info-edit-cancel">Cancel</button><button type="submit">Save</button></div>
+  </form>
+  <p id="info-edit-status" role="status" aria-live="polite"></p>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=20260818-imgfix2"></script>
@@ -189,15 +211,66 @@ updatePlay();})();</script>
 <script src="cat-photo-gallery.js?v=6-no-frame"></script>
 <script id="home-info-sidebar-script">(()=>{
  'use strict';
- const toggle=document.getElementById('cat-info-open'),panel=document.getElementById('cat-home-info');
+ const byId=id=>document.getElementById(id),toggle=byId('cat-info-open'),panel=byId('cat-home-info'),publicContent=byId('info-public-content'),edit=byId('info-edit-open'),form=byId('info-edit-form'),status=byId('info-edit-status'),api=window.SUY_ADMIN,key='home-info-profile';
+ const name=byId('info-name'),instagram=byId('info-instagram'),email=byId('info-email'),section=byId('info-story-title'),heading=byId('info-story-heading'),story=byId('info-story-body');
+ const defaults={name:name.textContent,instagram:instagram.getAttribute('href'),email:email.getAttribute('href').slice(7),section:section.textContent,heading:heading.textContent,story:[...story.querySelectorAll('p')].map(p=>p.textContent).join('\n\n'),revision:''};
+ const limits={name:160,instagram:500,email:254,section:100,heading:250,story:20000};
+ let current={...defaults},loaded=false,busy=false,editing=false;
+ function safeInstagram(value){try{const url=new URL(value);return url.protocol==='https:'&&['instagram.com','www.instagram.com'].includes(url.hostname)&&!url.username&&!url.password?url.href:null}catch{return null}}
+ function validEmail(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)&&!/[\r\n]/.test(value)}
+ function normalize(data){
+  const next={...defaults};
+  for(const [field,max] of Object.entries(limits))if(typeof data?.[field]==='string')next[field]=data[field].slice(0,max);
+  next.instagram=safeInstagram(next.instagram)||defaults.instagram;
+  next.email=validEmail(next.email)?next.email:defaults.email;
+  next.revision=typeof data?.revision==='string'?data.revision:'';
+  return next;
+ }
+ function render(){
+  name.textContent=current.name;instagram.href=current.instagram;email.href='mailto:'+current.email;
+  section.textContent=current.section;heading.textContent=current.heading;heading.hidden=!current.heading.trim();
+  story.replaceChildren(...current.story.split(/\n\s*\n/).filter(p=>p.trim()).map(text=>{const p=document.createElement('p');p.textContent=text; p.style.whiteSpace='pre-line';return p}));
+  edit.hidden=!loaded||!window.SUY_IS_ADMIN||editing;
+ }
+ function setEditing(value){editing=value;form.hidden=!value;publicContent.hidden=value;render()}
+ function setBusy(value){busy=value;for(const el of form.elements)el.disabled=value;edit.disabled=value}
  function setOpen(open){
-  panel.hidden=!open;
-  document.body.classList.toggle('info-open',open);
-  toggle.setAttribute('aria-expanded',String(open));
-  if(open)panel.scrollTop=0;
+  if(!open&&busy)return;
+  panel.hidden=!open;document.body.classList.toggle('info-open',open);toggle.setAttribute('aria-expanded',String(open));
+  if(open)panel.scrollTop=0;else{setEditing(false);status.textContent=''}
  }
  toggle.addEventListener('click',()=>setOpen(panel.hidden));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!busy){if(editing){setEditing(false);status.textContent='';edit.focus()}else{setOpen(false);toggle.focus()}}});
+ document.addEventListener('suyoon-admin-state',e=>{if(!e.detail.admin){setEditing(false);status.textContent=''}render()});
+ byId('info-edit-cancel').onclick=()=>{if(!busy){setEditing(false);status.textContent='';edit.focus()}};
+ edit.onclick=async()=>{
+  if(busy||!api)return;
+  setBusy(true);status.textContent='';
+  try{
+   if(!await api.isAdmin())throw Error('Admin login required.');
+   current=normalize(await api.loadContent(key));
+   for(const field of Object.keys(limits))form.elements.namedItem(field).value=current[field];
+   setEditing(true);panel.scrollTop=0;
+  }catch(err){status.textContent=err.message||'Unable to load information.'}
+  finally{setBusy(false);if(editing)form.elements.namedItem('name').focus()}
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy||!editing||!form.reportValidity())return;
+  const next={};for(const field of Object.keys(limits))next[field]=form.elements.namedItem(field).value.trim();
+  if(!safeInstagram(next.instagram)){status.textContent='Enter a valid https://www.instagram.com/ URL.';return}
+  if(!validEmail(next.email)){status.textContent='Enter a valid email address.';return}
+  if(!next.name||!next.section||!next.story){status.textContent='Name, section title and introduction are required.';return}
+  setBusy(true);status.textContent='Saving…';
+  try{
+   if(!await api.isAdmin())throw Error('Admin login required.');
+   const latest=await api.loadContent(key);
+   if((latest?.revision||'')!==current.revision)throw Error('Information changed in another tab. Cancel and reopen to edit the latest version.');
+   next.revision=crypto.randomUUID();await api.saveContent(key,next);
+   current=normalize(next);setEditing(false);status.textContent='Saved.';
+  }catch(err){status.textContent=err.message||'Unable to save information.'}
+  finally{setBusy(false)}
+ };
+ (async()=>{try{if(!api)throw Error('Information editor unavailable.');await window.SUY_SITE_READY;current=normalize(await api.loadContent(key));loaded=true;render()}catch(err){console.warn('INFO load failed',err);render()}})();
 })();</script>
 
 
