@@ -128,6 +128,16 @@ body>.site-copyright{box-sizing:border-box;position:fixed;left:50%;transform:tra
 body.memory-focused>.site-copyright{visibility:hidden}
 @media(max-width:600px){body>.site-copyright{font-size:9px}}
 </style>
+<style id="multi-memory-photos">
+#decor-image-list{display:grid;gap:5px;max-height:180px;overflow:auto}
+#decor-image-list .photo-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}
+#decor-image-list .photo-admin-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#decor-image-list .photo-admin-row button{padding:2px 5px;min-width:22px}
+#decor-media-view.photo-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(var(--photo-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--photo-rows,2),minmax(0,1fr));gap:clamp(3px,.6vw,9px);align-items:stretch;justify-items:stretch;min-width:0;min-height:0}
+#decor-media-view.photo-grid .memory-photo-cell{min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center;background:#fff}
+#decor-media-view.photo-grid img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+#decor-media-view .photo-load-error{font:11px/1.4 'Courier New',monospace;color:#999;text-align:center;padding:4px}
+</style>
 </head>
 <body class="cat-face-home">
 <main class="cat-home-main" aria-label="Umi’s interactive room">
@@ -150,7 +160,7 @@ body.memory-focused>.site-copyright{visibility:hidden}
 <label>Rotation <input type="range" id="decor-angle" min="-180" max="180" step="1"><output id="angle-value" for="decor-angle">0°</output></label>
 <section id="decor-media-editor" aria-label="Element media">
 <strong>Photo / Video</strong>
-<div class="media-admin-slot"><span>PHOTO</span><small id="decor-image-status"></small><input id="decor-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" aria-label="Choose photo"><button id="decor-image-remove" type="button">Remove photo</button></div>
+<div class="media-admin-slot"><span>PHOTOS</span><small id="decor-image-status"></small><input id="decor-image-file" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" aria-label="Add photos"><div id="decor-image-list" aria-label="Attached photos"></div><button id="decor-image-remove" type="button">Remove all photos</button></div>
 <div class="media-admin-slot"><span>VIDEO</span><small id="decor-video-status"></small><input id="decor-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="Choose video"><button id="decor-video-remove" type="button">Remove video</button></div>
 <div id="decor-media-actions"><button id="decor-media-preview" type="button">Preview</button></div>
 </section>
@@ -187,20 +197,26 @@ let cameraBusy=false,viewer=null,activeMemory=null,clickedPoint=null;
 const thoughtTail=byId('decor-thought-tail'),memoryStage=byId('decor-memory-stage'),memorySubject=byId('decor-memory-subject'),memoryStamp=byId('decor-memory-stamp');
 let subjectRatio=1,subjectAngle=0,subjectOriginal=null;
 const mediaDialog=byId('decor-media-dialog'),mediaView=byId('decor-media-view'),mediaError=byId('decor-media-error');
-const stagedMedia=new Map();let previewUrl='';
+const stagedMedia=new Map();const previewUrls=[];const MAX_PHOTOS=9;
 function cleanMedia(value){
  if(!value||!['image','video'].includes(value.type)||typeof value.url!=='string')return null;
  try{const url=new URL(value.url);if(url.protocol!=='https:')return null;return {type:value.type,url:url.href,name:typeof value.name==='string'?value.name.slice(0,200):''}}catch{return null}
 }
 function normalizeMedia(value){
- const result={image:null,video:null},legacy=cleanMedia(value);
- if(legacy)result[legacy.type]=legacy;
- for(const type of mediaTypes){const item=cleanMedia(value?.[type]);if(item?.type===type)result[type]=item}
+ const result={images:[],video:null},legacy=cleanMedia(value);
+ if(Array.isArray(value?.images))result.images=value.images.map(cleanMedia).filter(item=>item?.type==='image');
+ else{const image=cleanMedia(value?.image)||(legacy?.type==='image'?legacy:null);if(image?.type==='image')result.images.push(image)}
+ const video=cleanMedia(value?.video)||(legacy?.type==='video'?legacy:null);if(video?.type==='video')result.video=video;
  return result
 }
 const pendingKey=(id,type)=>id+':'+type;
-const hasMedia=(media)=>mediaTypes.some(type=>!!media?.[type]);
-const pendingFor=(id,type)=>stagedMedia.get(pendingKey(id,type));
+const imagePending=id=>[...stagedMedia].filter(([slot])=>slot.startsWith(id+':image:'));
+const pendingFor=(id,type)=>type==='image'?(imagePending(id).length?imagePending(id).map(([,file])=>file):null):stagedMedia.get(pendingKey(id,type));
+const hasMedia=media=>!!(media?.images?.length||media?.video);
+function photoEntries(id,media,preview=false){
+ return [...(media?.images||[]).map(item=>({media:item,file:null})),...(preview?imagePending(id).map(([,file])=>({file,media:null})):[])]
+}
+function gridShape(count){const cols=count<=4?2:3,rows=Math.ceil(count/cols);return {cols,rows,ratio:cols/rows*1.25}}
 function mediaKind(file){
  const ext=file.name.split('.').pop().toLowerCase();
  const types={jpg:['image','image/jpeg'],jpeg:['image','image/jpeg'],png:['image','image/png'],webp:['image','image/webp'],gif:['image','image/gif'],avif:['image','image/avif'],mp4:['video','video/mp4'],webm:['video','video/webm'],mov:['video','video/quicktime']};
@@ -209,21 +225,33 @@ function mediaKind(file){
 }
 function clearMediaView(){
  const video=mediaView.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load()}
- mediaView.replaceChildren();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}
+ mediaView.replaceChildren();mediaView.classList.remove('photo-grid');
+ mediaView.style.removeProperty('--photo-cols');mediaView.style.removeProperty('--photo-rows');
+ for(const url of previewUrls.splice(0))URL.revokeObjectURL(url);
 }
+function sourceFor(entry){if(!entry.file)return entry.media.url;const url=URL.createObjectURL(entry.file);previewUrls.push(url);return url}
 function renderViewer(type){
  if(!viewer)return;
  clearMediaView();mediaError.hidden=true;mediaError.textContent='';
  const entry=viewer.entries[type];viewer.active=type;viewer.ratio=entry?.ratio||1.45;
  for(const b of mediaTabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.type===type));
  if(!entry){mediaError.textContent='No photo or video yet.';mediaError.hidden=false;positionMemory();return}
- const {media,file}=entry;if(file)previewUrl=URL.createObjectURL(file);
+ if(type==='image'&&entry.photos.length>1){
+  const shape=gridShape(entry.photos.length);viewer.ratio=shape.ratio;
+  mediaView.classList.add('photo-grid');mediaView.style.setProperty('--photo-cols',shape.cols);mediaView.style.setProperty('--photo-rows',shape.rows);
+  entry.photos.forEach((photo,i)=>{
+   const cell=document.createElement('div'),img=document.createElement('img');cell.className='memory-photo-cell';img.alt=viewer.name+' · '+(i+1);
+   img.addEventListener('error',()=>{if(!mediaView.contains(cell))return;const note=document.createElement('span');note.className='photo-load-error';note.textContent='Photo unavailable';cell.replaceChildren(note)});
+   cell.append(img);mediaView.append(cell);img.src=sourceFor(photo);
+  });positionMemory();return
+ }
+ const item=type==='image'?entry.photos[0]:entry;
  const element=document.createElement(type==='video'?'video':'img');
  element.addEventListener('error',()=>{if(!mediaView.contains(element))return;mediaError.textContent='This media could not be displayed. Try a different file or browser.';mediaError.hidden=false});
  if(type==='video'){element.controls=true;element.playsInline=true;element.preload='metadata'}else element.alt=viewer.name;
  const loaded=()=>{if(!viewer||!mediaView.contains(element))return;const w=type==='video'?element.videoWidth:element.naturalWidth,h=type==='video'?element.videoHeight:element.naturalHeight;if(w>0&&h>0){entry.ratio=viewer.ratio=w/h;positionMemory()}};
  element.addEventListener(type==='video'?'loadedmetadata':'load',loaded);
- mediaView.append(element);element.src=file?previewUrl:media.url;positionMemory();
+ mediaView.append(element);element.src=sourceFor(item);positionMemory();
 }
 function stampPath(w,h){
  const inset=1.5,rad=Math.min(8,Math.max(4,Math.min(w,h)/18));
@@ -292,7 +320,8 @@ function positionMemory(){
 }
 function showMedia(id,media,preview=false){
  const name=pieces.find(p=>p[0]===id)?.[1]||'Memory',entries={};
- for(const type of mediaTypes){const file=preview?pendingFor(id,type):null;const item=media?.[type];if(file||item)entries[type]={file,media:item}}
+ const photos=photoEntries(id,media,preview);if(photos.length)entries.image={photos};
+ const file=preview?pendingFor(id,'video'):null,item=media?.video;if(file||item)entries.video={file,media:item};
  viewer={name,entries,active:null,ratio:1.45};activeMemory=preview?null:id;
  if(!preview)isolateMemory(id);else if(!memoryStage.hidden)restoreMemory();
  mediaTabs.hidden=Object.keys(entries).length<2;
@@ -391,9 +420,18 @@ function paint(){
  if(draft){angle.value=draft[selectedId].angle;angleValue.textContent=angle.value+'°';size.max=maxSize(selectedId);size.value=draft[selectedId].w;for(const [id,{button,check}] of rows){button.setAttribute('aria-pressed',String(id===selectedId));check.checked=draft[id].show;button.title=mediaTypes.some(type=>pendingFor(id,type))||hasMedia(draft[id].media)?'Media attached':''}}
  panel.hidden=!draft||collapsed;open.hidden=!admin||!!draft&&!collapsed;open.disabled=!ready;
  for(const el of panel.querySelectorAll('input,select,button'))el.disabled=busy;
- let any=false;
- for(const type of mediaTypes){const controls=mediaInputs[type],pending=pendingFor(selectedId,type),media=draft?.[selectedId]?.media?.[type];controls.status.textContent=pending?'Selected · '+pending.name:media?(media.name||'Saved'):'Not attached';controls.remove.disabled=busy||!(pending||media);any=any||!!(pending||media)}
- mediaPreview.disabled=busy||!any
+ const media=draft?.[selectedId]?.media;
+ const photos=media?.images||[],pendingImages=draft?imagePending(selectedId):[],photoCount=photos.length+pendingImages.length;
+ const imageControls=mediaInputs.image,photoList=byId('decor-image-list');
+ imageControls.status.textContent=photoCount?photoCount+' / '+MAX_PHOTOS+' photos':'Not attached';
+ imageControls.file.disabled=busy||photoCount>=MAX_PHOTOS;imageControls.remove.disabled=busy||!photoCount;
+ photoList.replaceChildren();
+ const addRow=(name,remove)=>{const row=document.createElement('div'),label=document.createElement('small'),button=document.createElement('button');row.className='photo-admin-row';label.textContent=name;label.title=name;button.type='button';button.textContent='×';button.setAttribute('aria-label','Remove '+name);button.disabled=busy;button.onclick=()=>{if(!draft||busy)return;remove();feedback.textContent='Photo removed. Save to publish.';paint()};row.append(label,button);photoList.append(row)};
+ photos.forEach((photo,i)=>addRow(photo.name||'Saved photo '+(i+1),()=>draft[selectedId].media.images.splice(i,1)));
+ pendingImages.forEach(([slot,file])=>addRow(file.name+' · New',()=>stagedMedia.delete(slot)));
+ const controls=mediaInputs.video,pending=pendingFor(selectedId,'video'),video=media?.video;
+ controls.status.textContent=pending?'Selected · '+pending.name:video?(video.name||'Saved'):'Not attached';controls.remove.disabled=busy||!(pending||video);
+ mediaPreview.disabled=busy||!(photoCount||pending||video)
 }
 function cancel(){drag=null;draft=null;stagedMedia.clear();for(const type of mediaTypes)mediaInputs[type].file.value='';feedback.textContent='';paint()}
 document.addEventListener('suyoon-admin-state',e=>{admin=!!e.detail.admin;if(!admin)cancel();else paint()});
@@ -427,17 +465,23 @@ open.onclick=()=>{if(!admin||cameraBusy)return;if(mediaDialog.open)mediaDialog.c
 byId('decor-fold').onclick=()=>{collapsed=true;paint();open.focus()};
 angle.oninput=()=>{draft[selectedId].angle=Number(angle.value);paint()};
 size.oninput=()=>{draft[selectedId].w=Number(size.value);paint()};
-for(const type of mediaTypes){
- const controls=mediaInputs[type];
- controls.file.onchange=()=>{
-  const file=controls.file.files?.[0];controls.file.value='';if(!draft||busy||!file)return;
-  const kind=mediaKind(file);
-  if(!kind||kind[0]!==type){feedback.textContent=type==='image'?'Choose JPG, PNG, WEBP, GIF or AVIF.':'Choose MP4, WEBM or MOV.';return}
-  if(!file.size||file.size>50*1024*1024){feedback.textContent='Choose a non-empty file up to 50 MB.';return}
-  stagedMedia.set(pendingKey(selectedId,type),file);feedback.textContent='Media selected. Save to publish.';paint()
- };
- controls.remove.onclick=()=>{if(!draft||busy)return;stagedMedia.delete(pendingKey(selectedId,type));draft[selectedId].media[type]=null;feedback.textContent='Media removed. Save to publish.';paint()};
-}
+const imageControls=mediaInputs.image,videoControls=mediaInputs.video;
+imageControls.file.onchange=()=>{
+ const files=[...imageControls.file.files];imageControls.file.value='';if(!draft||busy||!files.length)return;
+ const capacity=Math.max(0,MAX_PHOTOS-draft[selectedId].media.images.length-imagePending(selectedId).length);
+ const valid=files.filter(file=>mediaKind(file)?.[0]==='image'&&file.size>0&&file.size<=50*1024*1024);
+ const accepted=valid.slice(0,capacity);
+ for(const file of accepted)stagedMedia.set(selectedId+':image:'+crypto.randomUUID(),file);
+ feedback.textContent=accepted.length+' photo(s) selected. Save to publish.'+(accepted.length<files.length?' Some files skipped: maximum 9 photos, supported image formats, 50 MB each.':'');paint()
+};
+imageControls.remove.onclick=()=>{if(!draft||busy)return;for(const [slot] of imagePending(selectedId))stagedMedia.delete(slot);draft[selectedId].media.images=[];feedback.textContent='Photos removed. Save to publish.';paint()};
+videoControls.file.onchange=()=>{
+ const file=videoControls.file.files?.[0];videoControls.file.value='';if(!draft||busy||!file)return;
+ if(mediaKind(file)?.[0]!=='video'){feedback.textContent='Choose MP4, WEBM or MOV.';return}
+ if(!file.size||file.size>50*1024*1024){feedback.textContent='Choose a non-empty file up to 50 MB.';return}
+ stagedMedia.set(pendingKey(selectedId,'video'),file);feedback.textContent='Video selected. Save to publish.';paint()
+};
+videoControls.remove.onclick=()=>{if(!draft||busy)return;stagedMedia.delete(pendingKey(selectedId,'video'));draft[selectedId].media.video=null;feedback.textContent='Video removed. Save to publish.';paint()};
 mediaPreview.onclick=()=>{if(draft&&!busy)showMedia(selectedId,draft[selectedId].media,true)};
 layer.onpointerdown=e=>{
  const el=e.target.closest('.home-ornament');if(!el||!draft||busy||drag||e.button!==0)return;
@@ -469,7 +513,7 @@ byId('decor-save').onclick=async()=>{
    const uploadFile=file.type===mime?file:new File([file],file.name,{type:mime});
    const url=await api.uploadPublic(uploadFile,'home-ornaments/'+id);
    if(!draft||draft!==editingDraft)throw Error('Editing session ended.');
-   draft[id].media[slotType]={type,url,name:file.name};stagedMedia.delete(slot);
+   const item={type,url,name:file.name};if(slotType==='image')draft[id].media.images.push(item);else draft[id].media.video=item;stagedMedia.delete(slot);
  }
  if(!draft||draft!==editingDraft||!await api.isAdmin())throw Error('Admin login required.');
  const beforePublish=await api.loadContent(key);
