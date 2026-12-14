@@ -74,8 +74,9 @@ body.memory-focused>.site-copyright{visibility:hidden}
 body.guestbook-light #message-form .guest-name-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0}
 body.guestbook-light #message-form #message-name{min-width:0;flex:1;width:auto;box-sizing:border-box;border:0;border-bottom:1px solid #ccc;border-radius:0;background:transparent;color:#666;padding:8px 0;font:inherit;font-size:14px;line-height:1.5}
 body.guestbook-light #message-form #message-name:disabled{opacity:.45}
-body.guestbook-light #message-form .guest-anonymous{display:flex;align-items:center;gap:6px;color:#666;font:13px/1.5 Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer}
-body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:14px;height:14px;margin:0;accent-color:#777;flex:none}
+body.guestbook-light #message-form .guest-private{display:flex;align-items:center;gap:6px;color:#666;font:13px/1.5 Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer}
+body.guestbook-light #message-form .guest-private input{appearance:auto;width:14px;height:14px;margin:0;accent-color:#777;flex:none}
+#message-dialog-name[hidden],#message-dialog-date[hidden]{display:none!important}
 #message-dialog-name{display:block;color:#555;font:600 14px/1.5 Arial,Helvetica,sans-serif;margin-bottom:4px;overflow-wrap:anywhere}
 #message-manager-dialog .message-manager-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
 #message-manager-dialog .message-manager-row p{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -85,7 +86,7 @@ body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:
 #message-manager-dialog .message-visibility{display:inline-block;font:11px/1.5 Arial,Helvetica,sans-serif;color:#777}
 #message-manager-dialog .message-visibility[data-hidden=true]{color:#444;border-bottom:1px dashed #999}
 #message-manager-dialog .message-manager-error{color:#777;white-space:pre-wrap;font:12px/1.5 Arial,Helvetica,sans-serif}
-@media(max-width:480px){#message-manager-dialog .message-manager-row{grid-template-columns:1fr;gap:8px}#message-manager-dialog .message-manager-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:480px){body.guestbook-light #message-form .guest-name-row{flex-wrap:wrap;gap:8px}body.guestbook-light #message-form .guest-name-row #message-name{flex:1 1 100%}body.guestbook-light #message-form .guest-private{margin-left:auto}#message-manager-dialog .message-manager-row{grid-template-columns:1fr;gap:8px}#message-manager-dialog .message-manager-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}}
 </style>
 </head>
 <body class="guestbook-light"><a class="guest-home-return" href="index.html" aria-label="Back to home">HOME</a>
@@ -110,9 +111,9 @@ body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:
           <div class="guest-note-entry">
             <div class="guest-name-row">
               <input id="message-name" name="name" type="text" maxlength="40" required autocomplete="nickname" placeholder="Your name" aria-label="Your name">
-              <label class="guest-anonymous"><input id="message-anonymous" type="checkbox" name="anonymous"> Anonymous</label>
+              <label class="guest-private"><input id="message-private" type="checkbox" name="private"> Only visible to the author</label>
             </div>
-            <textarea id="message-body" maxlength="800" required aria-label="Public guestbook message" placeholder="Leave a public note…"></textarea>
+            <textarea id="message-body" maxlength="800" required aria-label="Guestbook message" placeholder="Leave a note…"></textarea>
             <button type="submit" id="feed-bowl" disabled>Hang a toy ↗</button>
           </div>
           <p id="form-status" role="status"></p>
@@ -144,7 +145,7 @@ body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:
       <div class="message-card-head">
         <div>
           <strong>MESSAGE MANAGER</strong><br>
-          <small>PUBLIC / HIDDEN MESSAGES</small>
+          <small>PUBLIC / PRIVATE MESSAGES</small>
         </div>
         <button id="message-manager-close" type="button">×</button>
       </div>
@@ -153,7 +154,7 @@ body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20260818-imgfix2"></script><script src="app.js?v=food-bag1"></script>
-  <script src="supabase-site.js?v=guestbook-moderation1"></script><script src="saved-layouts.js?v=20260818-imgfix2"></script><script src="page-editor.js?v=20260902-homeedit4"></script>
+  <script src="supabase-site.js?v=guestbook-private-toys2"></script><script src="saved-layouts.js?v=20260818-imgfix2"></script><script src="page-editor.js?v=20260902-homeedit4"></script>
 <script src="boot-ready.js?v=20260818-imgfix2"></script><script src="site-fonts.js?v=4-dark"></script><script>
 (()=> {
  const layer=document.getElementById('kibble-layer'), count=document.getElementById('bowl-count'), pages=document.getElementById('rope-pages'), prev=document.getElementById('rope-prev'),next=document.getElementById('rope-next'),pageLabel=document.getElementById('rope-page-label');
@@ -221,7 +222,7 @@ body.guestbook-light #message-form .guest-anonymous input{appearance:auto;width:
    const btn=buttons[i],seed=hash(btn.style.getPropertyValue('--x')+'|'+btn.style.getPropertyValue('--y')+'|'+btn.style.getPropertyValue('--r')+'|'+btn.style.getPropertyValue('--s'));
    // A message keeps its assigned length across refreshes, devices,
    // viewport changes and the arrival of other messages.
-   const charm=seed%charms.length,len=stableRopeLength(seed),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
+   const variant=Number(btn.dataset.toyVariant),storedLength=Number(btn.dataset.ropeLength),charm=Number.isInteger(variant)&&variant>=0&&variant<charms.length?variant:seed%charms.length,len=Number.isInteger(storedLength)&&storedLength>=18&&storedLength<=213?storedLength:stableRopeLength(seed),x=slots[i%n],y=ropeY(x),width=mobile?72:56,height=len+80;
    btn.classList.add('rope-toy');btn.classList.remove('grain-pop');
    btn.hidden=Math.floor(i/n)!==current;btn.style.setProperty('--toy-x',x/855*100+'%');btn.style.setProperty('--toy-y',y/550*100+'%');btn.style.setProperty('--toy-w',width/855*100+'%');btn.style.setProperty('--toy-h',width*height/100/550*100+'%');
    if(!known.has(btn)){
