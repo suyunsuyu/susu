@@ -543,7 +543,7 @@ const pieces=[
  ['dragonfly','Dragonfly',.85,.19,12,true,480,426],['caterpillar','Caterpillar',.9,.5,11,false,207,480],
  ['fish','Fish',.12,.79,16,false,480,184],['spring','Spring toy',.12,.39,10,false,262,417],
  ['umi-profile','UMI · Profile',.52,.83,24,true,716,866],
- ['startled-cat','Startled cat',.75,.42,20,false,534,441]
+ ['startled-cat','Startled cat',.88,.52,20,true,534,441]
 ];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 let saved={},draft=null,revision='',busy=false,admin=false,ready=false,drag=null;
@@ -612,7 +612,7 @@ try{
  for(const [id,name] of pieces){
  const row=document.createElement('div'),button=document.createElement('button'),check=document.createElement('input');
  row.className='decor-row';button.type='button';button.append(drawing(id),name);check.type='checkbox';check.setAttribute('aria-label','Show '+name);
- button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);list.append(row);rows.set(id,{button,check});
+ button.onclick=()=>{selectedId=id;paint()};check.onchange=()=>{selectedId=id;draft[id].show=check.checked;paint()};row.append(button,check);if(id==='startled-cat')list.prepend(row);else list.append(row);rows.set(id,{button,check});
  const el=document.createElement('div'),img=drawing(id),handle=document.createElement('span');
  el.className='home-ornament';el.dataset.piece=id;handle.className='resize-ornament';handle.hidden=true;
  if(id!=='umi-profile'){const hit=img.firstElementChild.cloneNode(true);hit.setAttribute('class','ornament-hit');img.append(hit)}
