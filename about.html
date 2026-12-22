@@ -180,20 +180,21 @@ body.memory-focused>.site-copyright{visibility:hidden}
 #decor-intro-tools{border-top:1px solid #e5e5e5;padding-top:10px}
 #decor-intro-tools button{width:100%;font:inherit;padding:7px 9px}
 #startled-intro-panel{box-sizing:border-box;position:fixed;z-index:5;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;background:transparent;color:#858585;padding:8px 4px;font:15px/1.85 'Courier New',monospace;opacity:0}
-#decor-media-dialog.reveal #startled-intro-panel.intro-ready{animation:startled-intro-in .85s .8s ease both}
-@keyframes startled-intro-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#decor-media-dialog.reveal #startled-intro-panel.intro-ready{animation:startled-intro-in 2.6s .9s ease-in-out both}
+@keyframes startled-intro-in{0%{opacity:0;transform:translateY(4px)}25%{opacity:.12}100%{opacity:1;transform:none}}
 #startled-intro-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:inherit}
 #startled-intro-empty{margin:0;color:#aaa;font-size:12px}
 #startled-intro-form{display:grid;gap:8px}
-#startled-intro-input{box-sizing:border-box;display:block;width:100%;height:var(--intro-input-h,180px);min-height:56px;resize:none;border:1px solid #dedede;border-radius:0;background:#fff;color:#858585;padding:10px;font:inherit;line-height:1.85}
+#startled-intro-input{box-sizing:border-box;display:block;width:100%;height:var(--intro-input-h,180px);min-height:56px;resize:none;border:0;border-radius:0;background:transparent;color:inherit;padding:0;font:inherit;line-height:1.85;caret-color:#858585}
 #startled-intro-input::placeholder{color:#aaa}
-#startled-intro-input:focus{outline:1px solid #aaa;outline-offset:0}
+#startled-intro-input:focus{outline:none;box-shadow:inset 0 -1px #e6e6e6}
 .startled-intro-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .startled-intro-actions:has(>button[hidden]:only-child){display:none}
-.startled-intro-actions button{border:1px solid #dedede;background:#fff;color:#858585;padding:5px 12px;font:12px/1.5 'Courier New',monospace;cursor:pointer}
+.startled-intro-actions button{border:0;background:transparent;color:#999;padding:5px 2px;font:12px/1.5 'Courier New',monospace;cursor:pointer}
+.startled-intro-actions button:hover,.startled-intro-actions button:focus-visible{color:#666;text-decoration:underline}
 #startled-intro-status{margin:7px 0 0;font-size:12px;color:#858585;overflow-wrap:anywhere}
 #startled-intro-status:empty,#startled-intro-panel[hidden],#startled-intro-panel [hidden],#decor-intro-tools[hidden]{display:none!important}
-@media(max-width:600px){#startled-intro-panel{font-size:13px;padding:5px 3px}#startled-intro-input{padding:8px}}
+@media(max-width:600px){#startled-intro-panel{font-size:13px;padding:5px 3px}}
 @media(prefers-reduced-motion:reduce){#decor-media-dialog.reveal #startled-intro-panel.intro-ready{animation:none;opacity:1;transform:none}}
 </style>
 </head>
@@ -351,8 +352,8 @@ function introIsOpen(){return mediaDialog.open&&viewer?.id==='startled-cat'&&!in
 function drawStartledIntro(){
  const hasText=!!startledIntro.text.trim();
  introText.textContent=startledIntro.text;introText.hidden=!introLoaded||!hasText;
- introEmpty.hidden=!introLoaded||hasText||!introAdmin;
- introEdit.hidden=!introLoaded||!introAdmin;
+ introEmpty.hidden=true;
+ introEdit.hidden=!introLoaded||!introAdmin;introEdit.textContent=hasText?'Edit':'Write introduction';
 }
 function setIntroEditing(on){
  introEditing=on;introRead.hidden=on;introForm.hidden=!on;
@@ -379,7 +380,7 @@ async function loadStartledIntro(editDirect=false){
   setIntroEditing(editDirect&&introAdmin);introPanel.classList.add('intro-ready');
  }catch(err){if(generation===introGeneration&&introIsOpen()){introStatus.textContent='Unable to load introduction. Please reopen.';introPanel.classList.add('intro-ready')}}
 }
-byId('decor-intro-open').onclick=()=>{if(window.SUY_IS_ADMIN&&draft&&!introBusy)showMedia('startled-cat',draft['startled-cat'].media,true)};
+byId('decor-intro-open').onclick=()=>{if(window.SUY_IS_ADMIN&&draft&&!introBusy)showMedia('startled-cat',draft['startled-cat'].media,true,true)};
 introEdit.onclick=async()=>{
  const generation=introGeneration;if(introBusy||!introLoaded||!introAdmin||!await api.isAdmin()||generation!==introGeneration||!introIsOpen())return;
  introStatus.textContent='';setIntroEditing(true);introInput.focus();
@@ -610,7 +611,7 @@ function positionMemory(){
  memoryStamp.setAttribute('viewBox','0 0 '+w+' '+h);
  memoryStamp.querySelector('path').setAttribute('d',stampPath(w,h));
 }
-function showMedia(id,media,preview=false){
+function showMedia(id,media,preview=false,editIntro=false){
  const name=pieces.find(p=>p[0]===id)?.[1]||'Memory',entries={};
  const photos=photoEntries(id,media,preview);if(photos.length)entries.image={photos};
  const file=preview?pendingFor(id,'video'):null,item=media?.video;if(file||item)entries.video={file,media:item};
@@ -624,7 +625,7 @@ function showMedia(id,media,preview=false){
  if(!mediaDialog.open)mediaDialog.show();
  void mediaDialog.offsetWidth;void thoughtTail.offsetWidth;
  mediaDialog.classList.add('reveal');thoughtTail.classList.add('reveal');
- if(id==='startled-cat')loadStartledIntro(!!window.SUY_IS_ADMIN);
+ if(id==='startled-cat')loadStartledIntro(editIntro&&!!window.SUY_IS_ADMIN);
 }
 function resetCamera(){camera.classList.remove('focusing');camera.style.transform='';cameraBusy=false}
 function focusMemory(id,event){
